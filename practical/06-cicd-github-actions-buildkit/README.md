@@ -1,7 +1,8 @@
-# Step 6: CI/CD with GitHub Actions + BuildKit + Trivy + GitOps
+# Step 6: CI/CD with GitHub Actions + Jenkins + BuildKit + Trivy + GitOps
 
-This connects your code to **full end-to-end GitOps automation**:
-`Git Push -> GitHub Actions (Self-Hosted Runner) -> Lint -> BuildKit Build & Push -> Trivy Scan -> Update Helm values.yaml -> Argo CD Auto-Deploys to kind`
+This step covers **both** enterprise CI engines feeding into your **Argo CD GitOps** loop:
+- **Part A (this file):** **GitHub Actions** (Self-Hosted Runner) -> BuildKit -> Trivy -> GitOps auto-deploy
+- **Part B ([JENKINS_README.md](JENKINS_README.md)):** **Jenkins in Kubernetes (`kind`)** -> Dynamic K8s Agent Pod (`Jenkinsfile` at repo root) -> Rootless BuildKit -> Trivy
 
 ---
 
