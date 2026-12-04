@@ -132,68 +132,74 @@
   * Networking: `voiceseek-prod-vpc` → **Private Subnets ONLY** (`private1-us-east-2a` & `private2-us-east-2b`), `Public IP: Turned off`, Security Group: **`voiceseek-ecs-sg`**.
   * Load Balancing: Attached to `voiceseek-prod-alb` (`HTTP:80`) → **`voiceseek-go-tg`**.
 
-• Sub-part 8.2 — Deployed voiceseek-nestjs-service:
-	• Same Private Subnet + voiceseek-ecs-sg + Public IP: Turned off setup → Attached to voiceseek-prod-alb (HTTP:80) → voiceseek-nestjs-tg.
-• Sub-part 8.3 — Deployed voiceseek-nextjs-service & Verified Live ALB:
-	• Same Private Subnet + voiceseek-ecs-sg + Public IP: Turned off setup → Attached to voiceseek-prod-alb (HTTP:80) → voiceseek-nextjs-tg.
-	• Verified live HTTP routing via http://amazonaws.com.
+* **Sub-part 8.2 — Deployed `voiceseek-nestjs-service`:**
+  * Same Private Subnet + `voiceseek-ecs-sg` + `Public IP: Turned off` setup → Attached to `voiceseek-prod-alb` (`HTTP:80`) → **`voiceseek-nestjs-tg`**.
+* **Sub-part 8.3 — Deployed `voiceseek-nextjs-service` & Verified Live ALB:**
+  * Same Private Subnet + `voiceseek-ecs-sg` + `Public IP: Turned off` setup → Attached to `voiceseek-prod-alb` (`HTTP:80`) → **`voiceseek-nextjs-tg`**.
+  * Verified live HTTP routing via `http://amazonaws.com`.
 
-Step 9: Production Secrets, Real Code, CI/CD & Live Cutover (COMPLETED)
+---
 
-Goal: Wire up Secrets Manager permissions, transition repository to private company org acoscale/voiceseek, automate Docker builds via GitHub Actions, inject RDS/Valkey credentials, and cut over all three ECS services to real application ports (8080, 3000, 3000).
-• Sub-part 9.1 — Retrieved Production Endpoints & Attached IAM Secrets Policy:
-	• Retrieved RDS Master Credentials Secret ARN: arn:aws:secretsmanager:us-east-2:043699392309:secret:rds!db-24b0044f-7b03-414d-a06b-1bc8050058ce-2GJQ3X
-	• Attached SecretsManagerReadWrite managed policy to ecsTaskExecutionRole so ECS Fargate injects DB_USER and DB_PASSWORD at container boot.
-• Sub-part 9.2 — Migrated Codebase to Private Company Organization Repo:
-	• Moved repository from personal account (codewithshumon/callnow) to private organization repo https://github.com.
-• Sub-part 9.3 — Created CI/CD IAM User & Configured GitHub Actions Pipeline:
-	• Created dedicated programmatic IAM user github-actions-voiceseek with AmazonEC2ContainerRegistryPowerUser and AmazonECS_FullAccess.
-	• Stored AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY in acoscale/voiceseek GitHub Repository Secrets.
-	• Configured .github/workflows/deploy.yml to build ./dialer-service, ./backend, and ./frontend on every push to main, push images tagged with ${{ github.sha }} and latest to ECR (creating Revision 2), and trigger rolling ECS deployments.
-• Sub-part 9.4 — Created Production Task Definition Revisions (Revision 3) with Real Ports & Secrets:
-	• voiceseek-go-task:3: Container port 8080, PORT=8080, DB_HOST=https://amazonaws.com, DB_PORT=5432, DB_NAME=voiceseek, REDIS_URL=rediss://https://amazonaws.com, and Secrets Manager ValueFrom mappings for DB_USER and DB_PASSWORD.
-	• voiceseek-nestjs-task:3: Container port 3000, PORT=3000, plus identical RDS DB_*, REDIS_URL, and Secrets Manager DB_USER/DB_PASSWORD mappings.
-	• voiceseek-nextjs-task:3: Container port 3000, PORT=3000, and NEXT_PUBLIC_API_URL=http://amazonaws.com.
-• Sub-part 9.5 — Updated All 3 ECS Services to Revision 3 & Real Ports:
-	• Rebound ALB container mappings on voiceseek-go-service (8080:8080 → voiceseek-go-tg), voiceseek-nestjs-service (3000:3000 → voiceseek-nestjs-tg), and voiceseek-nextjs-service (3000:3000 → voiceseek-nextjs-tg).
-	• Verified all 3 services are Active and Running with real production Docker images.
+### Step 9: Production Secrets, Real Code, CI/CD & Live Cutover (`COMPLETED`)
+**Goal:** Wire up Secrets Manager permissions, transition repository to private company org `acoscale/voiceseek`, automate Docker builds via GitHub Actions, inject RDS/Valkey credentials, and cut over all three ECS services to real application ports (`8080`, `3000`, `3000`).
 
-Part II: What Is Left to Do — Optional Day-2 Production Polish (Step 10)
+* **Sub-part 9.1 — Retrieved Production Endpoints & Attached IAM Secrets Policy:**
+  * Retrieved RDS Master Credentials Secret ARN: `arn:aws:secretsmanager:us-east-2:043699392309:secret:rds!db-24b0044f-7b03-414d-a06b-1bc8050058ce-2GJQ3X`
+  * Attached `SecretsManagerReadWrite` managed policy to `ecsTaskExecutionRole` so ECS Fargate injects `DB_USER` and `DB_PASSWORD` at container boot.
+* **Sub-part 9.2 — Migrated Codebase to Private Company Organization Repo:**
+  * Moved repository from personal account (`codewithshumon/callnow`) to private organization repo `https://github.com`.
+* **Sub-part 9.3 — Created CI/CD IAM User & Configured GitHub Actions Pipeline:**
+  * Created dedicated programmatic IAM user `github-actions-voiceseek` with `AmazonEC2ContainerRegistryPowerUser` and `AmazonECS_FullAccess`.
+  * Stored `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` in `acoscale/voiceseek` GitHub Repository Secrets.
+  * Configured `.github/workflows/deploy.yml` to build `./dialer-service`, `./backend`, and `./frontend` on every push to `main`, push images tagged with `${{ github.sha }}` and `latest` to ECR (creating Revision 2), and trigger rolling ECS deployments.
+* **Sub-part 9.4 — Created Production Task Definition Revisions (Revision 3) with Real Ports & Secrets:**
+  * **`voiceseek-go-task:3`:** Container port `8080`, `PORT=8080`, `DB_HOST=https://amazonaws.com`, `DB_PORT=5432`, `DB_NAME=voiceseek`, `REDIS_URL=rediss://https://amazonaws.com`, and Secrets Manager `ValueFrom` mappings for `DB_USER` and `DB_PASSWORD`.
+  * **`voiceseek-nestjs-task:3`:** Container port `3000`, `PORT=3000`, plus identical RDS `DB_*`, `REDIS_URL`, and Secrets Manager `DB_USER`/`DB_PASSWORD` mappings.
+  * **`voiceseek-nextjs-task:3`:** Container port `3000`, `PORT=3000`, and `NEXT_PUBLIC_API_URL=http://amazonaws.com`.
+* **Sub-part 9.5 — Updated All 3 ECS Services to Revision 3 & Real Ports:**
+  * Rebound ALB container mappings on **`voiceseek-go-service`** (`8080:8080` → `voiceseek-go-tg`), **`voiceseek-nestjs-service`** (`3000:3000` → `voiceseek-nestjs-tg`), and **`voiceseek-nextjs-service`** (`3000:3000` → `voiceseek-nextjs-tg`).
+  * Verified all 3 services are `Active` and `Running` with real production Docker images.
+
+---
+
+## Part II: What Is Left to Do — Optional Day-2 Production Polish (Step 10)
 
 Your core production cloud infrastructure and CI/CD pipeline are 100% complete and running. Here are the 4 optional Day-2 items remaining when you are ready for public customer traffic:
 
-Step 10 — Sub-part 10.1: Custom Domain & Free HTTPS (SSL/TLS)
+### Step 10 — Sub-part 10.1: Custom Domain & Free HTTPS (SSL/TLS)
 
-Right now your site runs over plain http://amazonaws.com. Before onboarding real users:
-1. Open AWS Certificate Manager (ACM) in us-east-2 → request a public SSL certificate for your domain (e.g., https://voiceseek.com or *.voiceseek.com) and add the CNAME validation record in your DNS provider.
-2. Open EC2 → Load Balancers → voiceseek-prod-alb → Listeners and rules:
-	• Click Add listener → HTTPS:443, attach your ACM certificate, and set default action to voiceseek-nextjs-tg.
-	• Recreate the two path rules on HTTPS:443: /api/* → voiceseek-nestjs-tg (Priority 10) and /ws/* → voiceseek-go-tg (Priority 20).
-	• Edit the old HTTP:80 listener default action to Redirect to HTTPS:443 (status code 301).
-3. Create a DNS A (Alias) or CNAME record pointing your domain to https://amazonaws.com.
-4. Update NEXT_PUBLIC_API_URL in voiceseek-nextjs-task to https://<your-domain>/api and push main so Next.js rebuilds with the HTTPS API URL.
+Right now your site runs over plain `http://amazonaws.com`. Before onboarding real users:
 
-Step 10 — Sub-part 10.2: Add Third-Party API Secrets & Run Database Migrations
+1. Open **AWS Certificate Manager (ACM)** in `us-east-2` → request a public SSL certificate for your domain (e.g., `https://voiceseek.com` or `*.voiceseek.com`) and add the `CNAME` validation record in your DNS provider.
+2. Open **EC2 → Load Balancers → `voiceseek-prod-alb` → Listeners and rules**:
+   * Click **Add listener** → `HTTPS:443`, attach your ACM certificate, and set default action to **`voiceseek-nextjs-tg`**.
+   * Recreate the two path rules on `HTTPS:443`: `/api/*` → **`voiceseek-nestjs-tg`** (Priority `10`) and `/ws/*` → **`voiceseek-go-tg`** (Priority `20`).
+   * Edit the old `HTTP:80` listener default action to **Redirect to `HTTPS:443`** (status code `301`).
+3. Create a DNS **A (Alias)** or **CNAME** record pointing your domain to `https://amazonaws.com`.
+4. Update `NEXT_PUBLIC_API_URL` in **`voiceseek-nextjs-task`** to `https://<your-domain>/api` and push `main` so Next.js rebuilds with the HTTPS API URL.
 
-1. Add App-Specific Secrets (if used by your code):
-	• Store any remaining secrets (such as JWT_SECRET, TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, OPENAI_API_KEY, or DEEPGRAM_API_KEY) in AWS Secrets Manager and map them into voiceseek-go-task and voiceseek-nestjs-task.
-2. Run Initial PostgreSQL Schema Migrations:
-	• Run your Prisma / TypeORM / SQL migrations against voiceseek-prod-db (either automatically on NestJS container startup or via a one-off ECS Fargate task in your private subnet).
+### Step 10 — Sub-part 10.2: Add Third-Party API Secrets & Run Database Migrations
 
-Step 10 — Sub-part 10.3: Multi-AZ High Availability & Auto Scaling (Before Launch)
+1. **Add App-Specific Secrets (if used by your code):**
+   * Store any remaining secrets (such as `JWT_SECRET`, `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `OPENAI_API_KEY`, or `DEEPGRAM_API_KEY`) in **AWS Secrets Manager** and map them into **`voiceseek-go-task`** and **`voiceseek-nestjs-task`**.
+2. **Run Initial PostgreSQL Schema Migrations:**
+   * Run your Prisma / TypeORM / SQL migrations against **`voiceseek-prod-db`** (either automatically on NestJS container startup or via a one-off ECS Fargate task in your private subnet).
 
-1. Currently each ECS service runs Desired tasks: 1 to minimize compute cost during development.
-2. Before launching to production traffic, edit each ECS service (voiceseek-go-service, voiceseek-nestjs-service, voiceseek-nextjs-service) and set:
-	• Desired tasks: 2 (ECS automatically places 1 task in us-east-2a and 1 task in us-east-2b for zero-downtime AZ failover).
-	• Service auto scaling: Configure target-tracking scaling (e.g., scale between 2 and 6 tasks when average CPU or memory hits 70%).
+### Step 10 — Sub-part 10.3: Multi-AZ High Availability & Auto Scaling (Before Launch)
 
-Step 10 — Sub-part 10.4: Cost-Saving Controls While Developing
+1. Currently each ECS service runs `Desired tasks: 1` to minimize compute cost during development.
+2. Before launching to production traffic, edit each ECS service (`voiceseek-go-service`, `voiceseek-nestjs-service`, `voiceseek-nextjs-service`) and set:
+   * **`Desired tasks: 2`** (ECS automatically places 1 task in `us-east-2a` and 1 task in `us-east-2b` for zero-downtime AZ failover).
+   * **Service auto scaling:** Configure target-tracking scaling (e.g., scale between 2 and 6 tasks when average CPU or memory hits 70%).
+
+### Step 10 — Sub-part 10.4: Cost-Saving Controls While Developing
 
 If you want to pause AWS compute/database charges while actively coding locally:
-• Pause ECS Fargate Compute (~$0/hr for containers): Open each ECS service → Update service → set Desired tasks to 0 (set back to 1 whenever you want to test live).
-• Temporarily Stop RDS Database (up to 7 days at a time): Open RDS → Databases → voiceseek-prod-db → Actions → Stop temporarily.
-• (Note: voiceseek-prod-alb and your NAT Gateway accrue small hourly/monthly baseline charges as long as they remain provisioned.)
 
-<FollowUp>
-If you'd like to do any part of **Step 10** right now (like setting up **HTTPS/SSL**, checking your **CloudWatch logs**, or scaling tasks to **0** while coding), just let me know!
-</FollowUp>
+* **Pause ECS Fargate Compute (~$0/hr for containers):** Open each ECS service → Update service → set `Desired tasks` to `0` (set back to `1` whenever you want to test live).
+* **Temporarily Stop RDS Database (up to 7 days at a time):** Open RDS → Databases → **`voiceseek-prod-db`** → Actions → **Stop temporarily**.
+* *(Note: `voiceseek-prod-alb` and your NAT Gateway accrue small hourly/monthly baseline charges as long as they remain provisioned.)*
+
+---
+
+> If you'd like to do any part of **Step 10** right now (like setting up **HTTPS/SSL**, checking your **CloudWatch logs**, or scaling tasks to **0** while coding), just let me know!
