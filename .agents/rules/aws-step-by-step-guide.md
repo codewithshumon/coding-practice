@@ -16,6 +16,7 @@ description: Project-level rules and persistent memory for AWS EC2, EKS, and Far
      1. Create (or reuse) a **step folder** inside the active category folder (e.g., `ec2/step-01-multi-az-vpc/`, `ec2/step-02-security-groups-waf/`, `eks/step-01-eks-vpc/`).
      2. Inside that folder, create a numbered Markdown file for the current sub-step/screen (e.g., `01-create-base-vpc.md`, `02-enable-dns-hostnames.md`).
      3. Document **every single field/setting** on that screen/config (no skipping!) with:
+        - **Where to Go in the AWS Console** (exact left-sidebar clicks + `Alt+S` search shortcut).
         - **Quick Reference Table** (Field #, Exact Console/Config Field Name, Value to Put, Cost Impact, Mutability).
         - For **each field**, explicitly provide:
           1. **Exact Field Name** (matching AWS Console / CLI / Terraform / YAML verbatim)
@@ -52,7 +53,7 @@ description: Project-level rules and persistent memory for AWS EC2, EKS, and Far
   2. **Traditional EC2 Without Docker (`CURRENT — Active`):** `/mnt/D/coding-practice/platform-engineer/cloud-service/work-on/aws/ec2/voiceseek-ec2-complete-runbook.md`
   3. **Amazon EKS (`NEXT`):** `/mnt/D/coding-practice/platform-engineer/cloud-service/work-on/aws/eks/voiceseek-eks-complete-runbook.md`
 * **Topic Q&A Knowledge Base (`/mnt/D/coding-practice/platform-engineer/cloud-service/QnA/aws/`):**
-  * `vpc-and-subnets-qna.md` (`Q1`–`Q6`: VPC vs Subnet CIDRs & rules, Why 3 Public Subnets, How to check region AZs, Whether more than 9 subnets are needed, Full 9-subnet mental model & traffic flow, Intuitive `/16`/`/19`/`/20`/`/21` math)
+  * `vpc-and-subnets-qna.md` (`Q1`–`Q8`: VPC vs Subnet CIDRs & rules, Why 3 Public Subnets, How to check region AZs, Whether more than 9 subnets are needed, Full 9-subnet mental model & traffic flow, Intuitive `/16`/`/19`/`/20`/`/21` math, How Attach IGW works, How NAT Gateway works)
 * **Current Position in EC2 Track:**
   * **Step:** `Step 1: Multi-AZ 3-Tier VPC, NAT Gateways & VPC Endpoints` (`ec2/step-01-multi-az-vpc/`)
   * **Created Resources:**
@@ -60,6 +61,8 @@ description: Project-level rules and persistent memory for AWS EC2, EKS, and Far
     * Public Subnets: `voiceseek-prod-public-2a` (`subnet-0a47e53997ce3affb`), `2b` (`subnet-091b511eed594bce3`), `2c` (`subnet-02ec9397a112d427e`)
     * Private App Subnets: `voiceseek-prod-private-app-2a` (`subnet-01c81ad9f5f5ce5e1`), `2b` (`subnet-0ee67bec3187b3304`), `2c` (`subnet-0e410e4e75c97b88c`)
     * Isolated Data Subnets: `voiceseek-prod-data-2a` (`subnet-04dfe9d7b0583d601`), `2b` (`subnet-084636d4c442ee0a0`), `2c` (`subnet-0a2bd369b8b84563d`)
+    * Internet Gateway: `voiceseek-prod-igw` (`igw-07e6679a0e64619b9`)
+    * NAT Gateway Elastic IP (`2a`): `52.14.31.230` (`eipalloc-038c3c0363a84c410`)
   * **Completed Sub-Step Files:**
     * `ec2/step-01-multi-az-vpc/01-create-base-vpc.md`
     * `ec2/step-01-multi-az-vpc/02-enable-vpc-dns-settings.md`
@@ -67,4 +70,5 @@ description: Project-level rules and persistent memory for AWS EC2, EKS, and Far
     * `ec2/step-01-multi-az-vpc/04-create-private-app-subnets.md`
     * `ec2/step-01-multi-az-vpc/05-create-isolated-data-subnets.md`
     * `ec2/step-01-multi-az-vpc/06-create-and-attach-igw.md`
-  * **Pending Action:** User is creating & attaching `voiceseek-prod-igw` to `vpc-0fcfda76ad0940eec`; next mini-step is **NAT Gateways** (`1.2b`).
+    * `ec2/step-01-multi-az-vpc/07-create-nat-gateways.md`
+  * **Pending Action:** User attached `voiceseek-prod-igw` (`igw-07e6679a0e64619b9`) to `vpc-0fcfda76ad0940eec`; current mini-step is **NAT Gateway (`1.2b`)** → next: **Route Tables (`1.2c`)**.

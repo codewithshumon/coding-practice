@@ -1,8 +1,16 @@
 # Step 1 — Mini-Step 1.2a: Create & Attach Internet Gateway (`Create internet gateway` Screen Deep Dive)
 
-**AWS Console Path:** `VPC → Internet gateways → Create internet gateway` (`us-east-2` / Ohio)  
+**AWS Console Path:** `VPC → Virtual private cloud → Internet gateways → Create internet gateway` (`us-east-2` / Ohio)  
 **Parent Runbook:** [voiceseek-ec2-complete-runbook.md](../voiceseek-ec2-complete-runbook.md) (`Step 1 — Sub-part 1.2`)  
 **Purpose:** Create a horizontally scaled, redundant **Internet Gateway (IGW)** and attach it to `voiceseek-prod-vpc` (`vpc-0fcfda76ad0940eec`) so our **Public Subnets** (where ALBs and NAT Gateways live) can communicate with the public internet.
+
+---
+
+## Where to Go in the AWS Console
+
+You have two quick ways to get there from your current **Subnets** screen:
+1. **Left Sidebar (Fastest from your current screen):** Look at the **VPC left navigation menu** under **`Virtual private cloud`** (right below `Your VPCs`, `Subnets`, `Route tables`) → click **`Internet gateways`** → click the black **`Create internet gateway`** button on the top right.
+2. **Top AWS Search Bar (`Alt+S`):** Type **`Internet gateways`** → click **Internet gateways** *(VPC feature)* → click **`Create internet gateway`**.
 
 ---
 
