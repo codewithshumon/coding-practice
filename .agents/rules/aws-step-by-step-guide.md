@@ -53,7 +53,7 @@ description: Project-level rules and persistent memory for AWS EC2, EKS, and Far
   2. **Traditional EC2 Without Docker (`CURRENT — Active`):** `/mnt/D/coding-practice/platform-engineer/cloud-service/work-on/aws/ec2/voiceseek-ec2-complete-runbook.md`
   3. **Amazon EKS (`NEXT`):** `/mnt/D/coding-practice/platform-engineer/cloud-service/work-on/aws/eks/voiceseek-eks-complete-runbook.md`
 * **Topic Q&A Knowledge Base (`/mnt/D/coding-practice/platform-engineer/cloud-service/QnA/aws/`):**
-  * `vpc-and-subnets-qna.md` (`Q1`–`Q8`: VPC vs Subnet CIDRs & rules, Why 3 Public Subnets, How to check region AZs, Whether more than 9 subnets are needed, Full 9-subnet mental model & traffic flow, Intuitive `/16`/`/19`/`/20`/`/21` math, How Attach IGW works, How NAT Gateway works)
+  * `vpc-and-subnets-qna.md` (`Q1`–`Q10`: VPC vs Subnet CIDRs & rules, Why 3 Public Subnets, How to check region AZs, Whether more than 9 subnets are needed, Full 9-subnet mental model & traffic flow, Intuitive `/16`/`/19`/`/20`/`/21` math, How Attach IGW works, How NAT Gateway works, Manual vs Auto Elastic IPs, How Route Tables & Longest Prefix Match work)
 * **Current Position in EC2 Track:**
   * **Step:** `Step 1: Multi-AZ 3-Tier VPC, NAT Gateways & VPC Endpoints` (`ec2/step-01-multi-az-vpc/`)
   * **Created Resources:**
@@ -62,7 +62,10 @@ description: Project-level rules and persistent memory for AWS EC2, EKS, and Far
     * Private App Subnets: `voiceseek-prod-private-app-2a` (`subnet-01c81ad9f5f5ce5e1`), `2b` (`subnet-0ee67bec3187b3304`), `2c` (`subnet-0e410e4e75c97b88c`)
     * Isolated Data Subnets: `voiceseek-prod-data-2a` (`subnet-04dfe9d7b0583d601`), `2b` (`subnet-084636d4c442ee0a0`), `2c` (`subnet-0a2bd369b8b84563d`)
     * Internet Gateway: `voiceseek-prod-igw` (`igw-07e6679a0e64619b9`)
-    * NAT Gateway Elastic IP (`2a`): `52.14.31.230` (`eipalloc-038c3c0363a84c410`)
+    * NAT Gateway (`2a`): `voiceseek-prod-nat-2a` (`nat-0e79c3e623fe6e538`, Public IP `52.14.31.230` / `eipalloc-038c3c0363a84c410`, Private IP `10.0.11.24`, `Available`)
+    * Public Route Table: `voiceseek-prod-public-rt` (`rtb-05388269290649ac0`, `0.0.0.0/0 → igw-07e6679a0e64619b9`, 3 Public Subnets associated)
+    * Private App Route Table: `voiceseek-prod-private-app-rt` (`rtb-054d35aedbea1ca39`, `0.0.0.0/0 → nat-0e79c3e623fe6e538`, 3 Private App Subnets associated)
+    * Isolated Data Route Table: `voiceseek-prod-data-rt` (`rtb-03a3eed1987bb6c2d`, `10.0.0.0/16 → local` only, 3 Data Subnets associated, 0 unassociated subnets left)
   * **Completed Sub-Step Files:**
     * `ec2/step-01-multi-az-vpc/01-create-base-vpc.md`
     * `ec2/step-01-multi-az-vpc/02-enable-vpc-dns-settings.md`
@@ -71,4 +74,8 @@ description: Project-level rules and persistent memory for AWS EC2, EKS, and Far
     * `ec2/step-01-multi-az-vpc/05-create-isolated-data-subnets.md`
     * `ec2/step-01-multi-az-vpc/06-create-and-attach-igw.md`
     * `ec2/step-01-multi-az-vpc/07-create-nat-gateways.md`
-  * **Pending Action:** User attached `voiceseek-prod-igw` (`igw-07e6679a0e64619b9`) to `vpc-0fcfda76ad0940eec`; current mini-step is **NAT Gateway (`1.2b`)** → next: **Route Tables (`1.2c`)**.
+    * `ec2/step-01-multi-az-vpc/08-public-route-table.md`
+    * `ec2/step-01-multi-az-vpc/09-private-app-route-table.md`
+    * `ec2/step-01-multi-az-vpc/10-isolated-data-route-table.md`
+    * `ec2/step-01-multi-az-vpc/11-s3-vpc-gateway-endpoint.md`
+  * **Pending Action:** User is creating the free S3 VPC Gateway Endpoint (`voiceseek-prod-s3-endpoint`) attached to `rtb-054d35aedbea1ca39`; next mini-step is **Interface Endpoints & VPC Flow Logs (`1.3b` / `1.4`)**.
