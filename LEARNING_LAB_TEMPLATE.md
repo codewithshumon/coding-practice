@@ -1,278 +1,225 @@
-# Universal App-Building Learning Lab — Structure Template
+# Universal App-Building Learning Lab — Mini-Step Structure Template
 
-> **Purpose:** A reusable blueprint (modeled on the FastAPI Learning Lab pattern) for generating a hands-on, manual, database-backed `TASK_LIST.md` for **any language, framework, or backend stack**.
+> **Purpose:** A reusable blueprint for generating a **strictly mini-step**, hands-on, manual, database-backed `TASK_LIST.md` for **any language, framework, or backend stack**.
 >
 > **Core Philosophy:**
-> 1. **Manual coding only** — you write the code yourself, step by step.
-> 2. **Real database from Day 1** — no fake in-memory maps/dicts; use Docker + a real DB (e.g., PostgreSQL).
-> 3. **Small, testable increments** — every group ends with concrete `curl`, CLI, or browser verification.
-> 4. **Framework-agnostic structure** — swap the placeholders below for any stack (Go + `net/http`, Go + Gin/Echo, Rust + Axum, Node + NestJS, Python + FastAPI, etc.).
+> 1. **Mini-steps only (never dump everything together)** — each task does **one** small, concrete thing (5–15 minutes). Never bundle multiple files, 5 CRUD routes, or setup + testing into a single task.
+> 2. **Manual coding only** — the checklist guides *what* to build and *how* to test it; you write all the code yourself.
+> 3. **Real database from Day 1** — no fake in-memory maps/dicts; spin up a real DB in Docker in Group 0.
+> 4. **Verify every increment** — every feature/group ends with exact `curl`, DB CLI, or automated test checks (both happy path and error path).
 
 ---
 
 ## Stack Configuration (Fill Before Generating a Task List)
 
-| Placeholder | Example (Go Senior Track) | Example (FastAPI) |
+| Placeholder | Example (Go `net/http` Senior) | Example (FastAPI) |
 |---|---|---|
 | `{{LANGUAGE}}` | Go (1.22+) | Python 3.12 |
-| `{{FRAMEWORK}}` | `net/http` + `chi` (or `gin` / `echo`) | FastAPI |
-| `{{DATABASE}}` | PostgreSQL (`pgx` + `sqlc`) | PostgreSQL (SQLAlchemy) |
-| `{{MIGRATION_TOOL}}` | `goose` or `golang-migrate` | Alembic / `create_all` |
-| `{{VALIDATION_LIB}}` | `go-playground/validator` or custom | Pydantic |
-| `{{PROJECT_NAME}}` | `go-senior-lab` | `fastapi-learn` |
-| `{{PORT}}` | `4000` | `4000` |
-| `{{INCLUDE_SENIOR_GROUPS}}` | `true` (adds Testing, Concurrency, Prod) | `false` |
+| `{{FRAMEWORK}}` | `net/http` (stdlib) / `Echo` / `Gin` | `FastAPI` |
+| `{{DATABASE}}` | PostgreSQL 16 (`pgx/v5`) | PostgreSQL 16 (`SQLAlchemy`) |
+| `{{MIGRATION_TOOL}}` | `psql` SQL files / `goose` / `golang-migrate` | `alembic` |
+| `{{VALIDATION_LIB}}` | stdlib custom / `go-playground/validator` | `Pydantic` |
+| `{{CONFIG_LIB}}` | `godotenv` / `caarlos0/env` | `pydantic-settings` |
+| `{{LOG_LIB}}` | `log/slog` (stdlib) | `structlog` / `logging` |
+| `{{TEST_TOOLS}}` | `testing`, `httptest`, `-race` | `pytest`, `httpx` |
+| `{{PROJECT_NAME}}` | `go-nethttp-senior` | `fastapi-learn` |
+| `{{PORT}}` | `8080` | `4000` |
+| `{{INCLUDE_SENIOR_GROUPS}}` | `true` | `false` |
 
 ---
 
-## Task Writing Rules (Apply to Every Task)
+## Strict Mini-Step Rules (Apply to Every Generated `TASK_LIST.md`)
 
-Each task in the generated `TASK_LIST.md` MUST follow this exact anatomy:
-
-- **Checkbox / Title:** `### [ ] Task X.Y: <Action> (<target file>)`
-- **What to create / modify:** Exact file path and folder.
-- **What code to write:** Clear bullet points of functions, types, routes, or config (guide the design; avoid dumping the full solution unless showing a short idiomatic pattern).
-- **How to verify:** Exact `curl`, test command, or DB query, including both the **happy path** and **failure/validation path** (e.g., `201` vs `400`/`422`/`404`).
+1. **One atomic action per task:**
+   - **BAD (too big):** *"Implement Repository + all 6 CRUD endpoints + test with curl."*
+   - **GOOD (mini-steps):** Separate tasks for (a) SQL migration, (b) apply & inspect DB table, (c) model/DTO structs, (d) JSON helper, (e) Repo `Create`, (f) Repo `List` & `GetByID`, (g) Repo `Update`/`Patch`/`Delete`, (h) Handler `Create`/`List`, (i) Handler `Get`/`Update`/`Patch`/`Delete`, (j) route registration, (k) `curl` + DB verification.
+2. **Exact anatomy for every task:**
+   - **Header:** `### [ ] Task X.Y: <Single concrete action>`
+   - **Target:** Exact file path(s) and symbol names (struct, function, interface, route).
+   - **What to write:** Concise bullet points explaining *what* it must do and *why* (no full copy-paste solution dump, except one short Golden Pattern at the very end).
+   - **Verify:** Exact command (`curl -i`, `psql`, `docker compose ps`, `go test`) with expected status code / output when possible.
+3. **Idiomatic to the target language/framework:**
+   - Use the target stack's native patterns (e.g., Go `net/http` `/{$}`, `r.PathValue`, `http.MaxBytesReader`, `Unwrap()`; FastAPI `Depends()`, `BaseModel`; Rust Axum `State`, `Extractor`).
 
 ---
 
-## Template Structure
+## Mini-Step Template Structure
 
 ### Header
 ```markdown
-# {{FRAMEWORK}} Learning Lab — Task Checklist ({{DATABASE}} Edition)
+# {{FRAMEWORK}} Learning Lab — Mini-Step Task Checklist ({{DATABASE}} Edition)
 
-> **How to use:** Work through each group in order. Each task tells you **what to create**,
-> **what code to write**, and **how to test it** with curl, tests, or the browser.
-> Mark `[x]` as you complete each task.
+> **How to use:** Work through **one mini-task at a time**, in exact order.
+> Each mini-task tells you **what file to create/edit**, **what code/behavior to write**, and **how to verify it**.
+> Mark `[x]` **only after** you write the code manually and see the verification pass.
 >
 > **Rule:** No fake in-memory storage. Everything runs against a real {{DATABASE}} instance in Docker.
 ```
 
 ---
 
-### Group 0 — Project Setup + Docker + Database + Config
-- **Task 0.1:** Create project directory (`{{PROJECT_NAME}}`) and initialize git.
-- **Task 0.2:** Create `docker-compose.yml` (Database + optional DB UI like pgAdmin / Adminer + optional Redis).
-- **Task 0.3:** Start containers (`docker compose up -d`) and verify health (`docker compose ps`).
-- **Task 0.4:** Verify DB access via CLI (`psql` / DB client) or browser UI.
-- **Task 0.5:** Initialize language runtime / toolchain (`go mod init`, `venv`, `cargo init`, `package.json`, etc.).
-- **Task 0.6:** Install core dependencies (web framework/router, DB driver, config/env loader, validation library).
-- **Task 0.7:** Create idiomatic folder structure (e.g., `cmd/`, `internal/handler/`, `internal/service/`, `internal/repository/`, `internal/config/`, `migrations/`).
-- **Task 0.8:** Create database connection / pool setup (with connection limits, timeouts, and a `Close()` hook).
-- **Task 0.9:** Test DB connection (`SELECT 1` / `Ping()` check).
-- **Task 0.10:** Create `.env` (local) and `.env.example` (committed) with `HOST`, `PORT`, `ENVIRONMENT`, `DATABASE_URL`, `LOG_LEVEL`.
-- **Task 0.11:** Create typed config loader (reads env vars, validates required fields, fails fast on missing config).
-- **Task 0.12:** Create `.gitignore` (binaries, `.env`, IDE files, vendor/venv).
-- **Task 0.13:** Create `Makefile` or task runner (`run`, `test`, `migrate-up`, `migrate-down`, `lint`).
+### Group 0 — Project Setup + Docker + PostgreSQL + Config *(11–13 mini-steps)*
+- **Task 0.1:** Create project folder (`{{PROJECT_NAME}}`) and initialize module/toolchain (`go mod init`, `venv`, `npm init`, `cargo init`).
+- **Task 0.2:** Create `.gitignore`.
+- **Task 0.3:** Create `docker-compose.yml` (Database with healthcheck + persistent volume).
+- **Task 0.4:** Start containers (`docker compose up -d`) and verify `(healthy)` via `docker compose ps`.
+- **Task 0.5:** Verify direct DB CLI access (`psql` `SELECT 1;`).
+- **Task 0.6:** Create `.env` (local) and `.env.example` (committed).
+- **Task 0.7:** Create idiomatic project folders (`cmd/`, `internal/config/`, `internal/db/`, `internal/model/`, `internal/repository/`, `internal/service/`, `internal/handler/`, `internal/middleware/`, `migrations/`).
+- **Task 0.8:** Install core dependencies (framework, DB driver/pool, env/config loader).
+- **Task 0.9:** Create typed config loader (`config`) and fail fast on missing required vars.
+- **Task 0.10:** Create DB connection pool (`db`) with pool limits (`MaxConns`, `MinConns`, lifetimes) + startup `Ping`.
+- **Task 0.11:** Create minimal entrypoint (`main`) that loads config, pings DB, logs `"Database connected"`, and exits cleanly.
+- **Task 0.12:** Create `Makefile` / task runner (`run`, `test`, `db-up`, `db-down`, `psql`).
 
 ---
 
-### Group 1 — Your First Route (Hello World + Health Check)
-- **Task 1.1:** Create hello/health route handler:
-  - `GET /` → `{"message": "Hello, World!"}`
-  - `GET /health` (or `/ping`) → checks DB ping and returns `{"status": "ok"}` (or `503` if DB is down).
-- **Task 1.2:** Wire entrypoint (`main`) with config, DB pool, and router.
-- **Task 1.3:** Run the server locally on `127.0.0.1:{{PORT}}`.
-- **Task 1.4:** Verify in browser and via `curl`.
+### Group 1 — First Route & Server Lifecycle *(4 mini-steps)*
+- **Task 1.1:** Create `health` handler (`GET /` hello + `GET /healthz` pinging DB and returning `200` or `503`).
+- **Task 1.2:** Wire router + explicit HTTP server timeouts (`ReadHeaderTimeout`, `ReadTimeout`, `WriteTimeout`, `IdleTimeout`) in `main`.
+- **Task 1.3:** Run server and test happy + 404 + 405 paths with `curl -i`.
+- **Task 1.4:** Stop DB container temporarily and verify `GET /healthz` returns `503`, then restart DB.
 
 ---
 
-### Group 2 — Database Schema + Migrations + Full CRUD
-- **Task 2.1:** Create migration / schema for the primary resource (e.g., `items` table: `id`, `name`, `price`, `description`, `in_stock`, `created_at`, `updated_at`).
-- **Task 2.2:** Run migration and verify table exists in DB.
-- **Task 2.3:** Define Domain Model + Request/Response DTOs (Create, Update/Patch, Read).
-- **Task 2.4:** Implement Repository/DB layer + Handler for full CRUD:
-  - `GET /items` — list all items
-  - `GET /items/{id}` — get single item (`404` if missing)
-  - `POST /items` — create item (`201 Created`)
-  - `PUT /items/{id}` — full replace (`404` if missing)
-  - `PATCH /items/{id}` — partial update (update only provided fields)
-  - `DELETE /items/{id}` — delete item (`204 No Content`, `404` if missing)
-- **Task 2.5:** Register routes in main router.
-- **Task 2.6:** Test every CRUD endpoint with `curl` and inspect rows directly in the database.
+### Group 2 — Schema, JSON Helpers & Full CRUD *(10–11 mini-steps)*
+- **Task 2.1:** Create SQL migration `001_create_items.sql` and apply it; verify with `\d items`.
+- **Task 2.2:** Create strict JSON read/write helpers (body size limit, reject unknown fields, reject trailing data, set `Content-Type` before status code).
+- **Task 2.3:** Create `Item` domain model and request DTOs (`Create`, `Update` for PUT, `Patch` with optional/nullable fields for PATCH).
+- **Task 2.4:** Create `ItemRepository` struct + `ErrNotFound` + `Create` method.
+- **Task 2.5:** Add `List` and `GetByID` methods to `ItemRepository`.
+- **Task 2.6:** Add `Update` (`PUT`), `Patch` (`PATCH`), and `Delete` methods to `ItemRepository`.
+- **Task 2.7:** Create `ItemHandler` with `Create` (`201`) and `List` (`200`, empty array `[]` not `null`).
+- **Task 2.8:** Add `GetByID` (`200`/`404`), `Update` (`200`/`404`), `Patch` (`200`/`404`), and `Delete` (`204`/`404`) handlers.
+- **Task 2.9:** Register all CRUD routes in router.
+- **Task 2.10:** Test every CRUD endpoint manually with `curl` and inspect rows in DB via `psql`.
 
 ---
 
-### Group 3 — Path Parameters & Type Constraints
-- **Task 3.1:** Integer/UUID path param (`GET /users/{id}`) — verify valid ID returns `200`, invalid format (`abc`) returns `400`/`422`.
-- **Task 3.2:** String path param (`GET /users/{username}/profile`).
-- **Task 3.3:** Multiple nested path params (`GET /orgs/{org}/repos/{repo}`).
-- **Task 3.4:** Constrained enum/allowed-values path param (`GET /catalog/{category}` where allowed = `books`, `movies`, `music`; invalid returns `400`/`422`).
-- **Task 3.5:** Register and test all valid and invalid cases with `curl`.
+### Group 3 — Path Parameters & Routing Edge Cases *(5 mini-steps)*
+- **Task 3.1:** Integer/UUID path param (`GET /users/{id}`) + string path param (`GET /users/{username}/profile`); test invalid ID → `400`/`422`.
+- **Task 3.2:** Multiple path params (`GET /orgs/{org}/repos/{repo}`).
+- **Task 3.3:** Wildcard / multi-segment path param (`GET /files/{path...}`).
+- **Task 3.4:** Constrained enum path param (`GET /catalog/{category}` allowing only `books|movies|music`).
+- **Task 3.5:** Test router precedence, `HEAD` handling, and `405 Method Not Allowed` + `Allow` header with `curl -i`.
 
 ---
 
-### Group 4 — Query Parameters & DB-Backed Filtering
-- **Task 4.1:** Required + default query params (`GET /search?q=...&page=1`) — missing `q` returns `400`/`422`.
-- **Task 4.2:** Dynamic DB filtering (`GET /items/filter?name=...&max_price=...&in_stock=...`) — build parameterized SQL/query safely (no SQL injection).
-- **Task 4.3:** Validated pagination (`GET /items?skip=0&limit=10` or `page` & `page_size`, enforce `1 <= limit <= 100`).
-- **Task 4.4:** Boolean query param (`GET /items/available?in_stock=false`).
-- **Task 4.5:** Multi-value / list query param (`GET /items/by-ids?ids=1&ids=3`).
-- **Task 4.6:** Test every combination with `curl`.
+### Group 4 — Query Parameters & Dynamic DB Filtering *(4–5 mini-steps)*
+- **Task 4.1:** Required + default query params (`GET /search?q=...&page=1`); missing `q` → `400`/`422`.
+- **Task 4.2:** Validated pagination (`page` / `limit` with `1 <= limit <= 100`) backed by SQL `LIMIT` + `OFFSET`.
+- **Task 4.3:** Dynamic DB filtering (`GET /items/filter?name=...&max_price=...&in_stock=...`) using parameterized SQL (zero SQL injection).
+- **Task 4.4:** Multi-value list query param (`GET /items/by-ids?ids=1&ids=3`) using `ANY($1)` / `IN (...)`.
 
 ---
 
-### Group 5 — Request Body, Nested Structs & Validation
-- **Task 5.1:** Create a `users` DB table/model and matching DTOs (`id`, `username`, `email`, `password_hash`, `role`, `created_at`).
-- **Task 5.2:** Define nested request payload (`Address` nested inside `UserWithAddress` + slice/array `tags`).
-- **Task 5.3:** Enforce field validation rules (required, email format, min/max length, numeric bounds) and return structured `400`/`422` errors on invalid input.
-- **Task 5.4:** Test valid and invalid nested JSON payloads with `curl`.
+### Group 5 — Strict Request Decoding, Nested Structs & Validation *(3–4 mini-steps)*
+- **Task 5.1:** Create `002_create_users.sql` migration (`id`, `username` UNIQUE, `email` UNIQUE, `password_hash`, `role`, `created_at`) and apply it.
+- **Task 5.2:** Define nested request payload (`Address` inside `RegisterUserRequest` + `tags` list) and field-level validation helper returning `422`.
+- **Task 5.3:** Test strict decoder rejection with `curl`: unknown fields, trailing JSON garbage, empty body, oversized payload (`413`), invalid fields (`422`).
 
 ---
 
-### Group 6 — Response Models & Serialization Control
-- **Task 6.1:** Separate DB model from API response DTO so sensitive/internal fields (like `password_hash` or `internal_notes`) are never leaked.
-- **Task 6.2:** Return list response DTOs (`[]ItemRead`) and single-item response DTOs (`ItemRead`).
-- **Task 6.3:** Handle optional/null fields (`omitempty` / `exclude_none`) and compare outputs.
-- **Task 6.4:** Test responses with `curl` to confirm internal fields are stripped.
+### Group 6 — Response DTOs & Writer Internals *(3 mini-steps)*
+- **Task 6.1:** Separate DB model from `UserResponse` DTO + hash passwords (`bcrypt`/`argon2`); verify `password_hash` is in DB but never in JSON response.
+- **Task 6.2:** Compare optional/nullable field serialization (`omitempty` vs pointer/nullable types).
+- **Task 6.3:** Build a response-writer wrapper capturing `StatusCode` & `BytesWritten` (preserving underlying streaming/flushing interfaces).
 
 ---
 
-### Group 7 — Headers & Cookies
-- **Task 7.1:** Read standard request headers (`GET /whoami` → `User-Agent`).
-- **Task 7.2:** Read custom request headers (`GET /custom` → `X-Request-Id`).
-- **Task 7.3:** Read cookies (`GET /read-cookie` → `session_id`).
-- **Task 7.4:** Set HTTP-only / secure cookies in response (`GET /set-cookie`).
-- **Task 7.5:** Set custom response headers (`GET /set-headers`).
-- **Task 7.6:** Verify all with `curl -v` and `curl -b`.
+### Group 7 — Headers, Cookies & Redirects *(3 mini-steps)*
+- **Task 7.1:** Read standard (`User-Agent`) & custom (`X-Request-Id`) request headers (`GET /whoami`).
+- **Task 7.2:** Set `HttpOnly`/`SameSite` cookies (`GET /set-cookie`) and read cookies (`GET /read-cookie`); verify with `curl -v` & `curl -b`.
+- **Task 7.3:** Set custom response headers (`GET /set-headers`) and `301`/`302` redirect (`GET /old-path`).
 
 ---
 
-### Group 8 — HTTP Status Codes & Redirects
-- **Task 8.1:** Explicit `201 Created` on resource creation (`Location` header optional).
-- **Task 8.2:** Dynamic status code (`200 OK` if resource exists/updated, `201 Created` if newly created).
-- **Task 8.3:** `204 No Content` with empty body on delete.
-- **Task 8.4:** `301`/`302` redirect with `Location` header.
-- **Task 8.5:** Verify status lines with `curl -i` / `curl -v`.
+### Group 8 — Forms, Multipart Uploads & Streaming *(4 mini-steps)*
+- **Task 8.1:** URL-encoded form handling (`POST /login`).
+- **Task 8.2:** Single file upload (`POST /upload`) with max-size enforcement + magic-byte content-type detection.
+- **Task 8.3:** Multiple file uploads (`POST /upload-multiple`) and mixed form + file (`POST /profile`).
+- **Task 8.4:** Streaming / Server-Sent Events (`GET /events`) flushing chunks and stopping immediately on client disconnect.
 
 ---
 
-### Group 9 — Form Data & File Uploads
-- **Task 9.1:** `POST /login` accepting `application/x-www-form-urlencoded`.
-- **Task 9.2:** `POST /upload` accepting single `multipart/form-data` file (enforce max upload size, return filename + byte size).
-- **Task 9.3:** `POST /upload-multiple` accepting multiple files.
-- **Task 9.4:** `POST /profile` accepting both form fields and file upload together.
-- **Task 9.5:** Test all with `curl -d` and `curl -F`.
+### Group 9 — Context, Dependency Injection & Auth Guards *(4 mini-steps)*
+- **Task 9.1:** Typed private context keys (preventing key collisions) + getters/setters (`RequestID`, `AuthRole`).
+- **Task 9.2:** Middleware chaining helper (`Chain(handler, mw1, mw2...)`).
+- **Task 9.3:** Constant-time API key (or JWT) auth middleware returning `401`.
+- **Task 9.4:** Role/Admin guard middleware returning `403`; test `401`, `403`, and `200`.
 
 ---
 
-### Group 10 — Dependency Injection, Context & Auth Guards
-- **Task 10.1:** Request-scoped DB / repository injection (or explicit constructor DI in Go).
-- **Task 10.2:** Shared pagination extractor/helper reused across endpoints.
-- **Task 10.3:** Auth guard middleware/dependency (`X-API-Key` or Bearer JWT) returning `401 Unauthorized` when missing/invalid.
-- **Task 10.4:** Role/permission guard (chained on auth guard, returns `403 Forbidden` if not admin).
-- **Task 10.5:** Test unauthenticated (`401`), unauthorized (`403`), and admin (`200`) calls.
+### Group 10 — Error Handling & Panic Recovery *(3 mini-steps)*
+- **Task 10.1:** Unified JSON error envelope (`{"error":{"code","message","request_id"}}`).
+- **Task 10.2:** Map DB & domain errors cleanly (`ErrNotFound` → `404`, DB unique violation → `409 Conflict`, unexpected error → logged internally + generic `500`).
+- **Task 10.3:** Panic/exception recovery middleware logging stack trace + returning `500` without crashing server.
 
 ---
 
-### Group 11 — Error Handling & Consistent Error Envelope
-- **Task 11.1:** Define typed domain/sentinel errors (`ErrNotFound`, `ErrConflict`, `ErrValidation`, `ErrUnauthorized`).
-- **Task 11.2:** Build centralized error-mapping middleware/handler that translates domain errors into consistent JSON responses (`{"error": {"code": "...", "message": "...", "request_id": "..."}}`).
-- **Task 11.3:** Handle DB unique-constraint conflicts (`409 Conflict`) and not-found errors (`404`).
-- **Task 11.4:** Add panic recovery middleware so unhandled panics return `500` safely without crashing the server.
-- **Task 11.5:** Test `400`, `404`, `409`, and simulated `500`.
+### Group 11 — Production Middleware Pipeline *(5 mini-steps)*
+- **Task 11.1:** Request ID middleware (read or generate ID, attach to context + response header).
+- **Task 11.2:** Structured access-log middleware (`method`, `path`, `status`, `bytes`, `duration_ms`, `request_id`).
+- **Task 11.3:** CORS middleware handling `OPTIONS` preflight (`204`).
+- **Task 11.4:** Per-request timeout middleware wrapping `context.WithTimeout`.
+- **Task 11.5:** Per-IP rate limiter middleware returning `429 Too Many Requests` + `Retry-After`.
 
 ---
 
-### Group 12 — Middleware Pipeline
-- **Task 12.1:** Request ID middleware (reads incoming `X-Request-Id` or generates a UUID, attaches to context + response header).
-- **Task 12.2:** Timing + structured access-log middleware (`X-Response-Time-ms`, method, path, status, latency, request ID).
-- **Task 12.3:** CORS middleware (configurable allowed origins/methods/headers).
-- **Task 12.4:** Rate-limiting or request-timeout middleware (context deadline per request).
-- **Task 12.5:** Verify headers and timeout behavior with `curl -v`.
+### Group 12 — Concurrency, Worker Pool & Request Cancellation *(3 mini-steps)*
+- **Task 12.1:** Build a bounded background `WorkerPool` (buffered queue, fixed workers, backpressure when full, `WaitGroup` drain).
+- **Task 12.2:** Enqueue post-commit audit/email job on resource creation; verify instant API response + delayed worker log.
+- **Task 12.3:** Test DB query cancellation (`pg_sleep(5)`) when client aborts (`curl --max-time 1`).
 
 ---
 
-### Group 13 — Background Tasks & Concurrency
-- **Task 13.1:** Fire-and-forget post-request task (e.g., simulated email / audit log after DB commit).
-- **Task 13.2:** Bounded worker pool / job queue with context cancellation (avoids unbounded goroutines/tasks).
-- **Task 13.3:** Verify HTTP response returns immediately while background logs complete asynchronously.
+### Group 13 — Graceful Shutdown & Server Lifecycle *(2 mini-steps)*
+- **Task 13.1:** Trap `SIGINT`/`SIGTERM`, run ordered shutdown: `server.Shutdown` → `workerPool.Shutdown` → `dbPool.Close`.
+- **Task 13.2:** Verify zero-drop shutdown manually by sending a 3s request and interrupting server mid-flight.
 
 ---
 
-### Group 14 — Real-Time Communication (WebSockets / SSE)
-- **Task 14.1:** Echo WebSocket (or SSE stream) endpoint.
-- **Task 14.2:** Multi-client broadcast / chat hub with safe concurrent client registry.
-- **Task 14.3:** Periodic heartbeat / real-time clock stream with clean disconnect handling.
-- **Task 14.4:** Test using `websocat`, `wscat`, or browser DevTools console.
+### Group 14 — Clean Architecture & Hardened Outbound HTTP Client *(3 mini-steps)*
+- **Task 14.1:** Extract `Service` layer with consumer-side repository interfaces (zero HTTP or DB driver imports in `service/`).
+- **Task 14.2:** Group versioned routes under `/api/v1` and `/api/v1/admin` with route-group middleware.
+- **Task 14.3:** Build hardened outbound HTTP client (explicit timeout, connection pool transport, body limit, retry with exponential backoff + context cancellation).
 
 ---
 
-### Group 15 — Versioning, Clean Layering & Modular Routing
-- **Task 15.1:** Organize endpoints under `/api/v1/...`.
-- **Task 15.2:** Mount `/api/v1/admin/...` with router-level auth + admin guard middleware.
-- **Task 15.3:** Enforce clean separation: `Handler (HTTP) → Service (Business Logic) → Repository (SQL/DB)` so business logic has zero HTTP imports.
-- **Task 15.4:** Verify URL hierarchy and route isolation.
+### Group 15 — Automated Senior-Level Testing *(5 mini-steps)* *(when `{{INCLUDE_SENIOR_GROUPS}} = true`)*
+- **Task 15.1:** Table-driven unit tests for service layer with fake/mock repository.
+- **Task 15.2:** In-process HTTP handler tests (`httptest.NewRecorder` / `TestClient`).
+- **Task 15.3:** Full middleware & router integration tests (`httptest.NewServer`).
+- **Task 15.4:** Real Docker PostgreSQL repository integration tests.
+- **Task 15.5:** Run full suite with race detector & coverage (`go test -race -cover ./...`).
 
 ---
 
-### Group 16 — Automated Testing *(Essential for Senior Roles)*
-- **Task 16.1:** Unit tests for service layer using interface mocks/fakes (table-driven tests).
-- **Task 16.2:** HTTP handler tests using in-process test harness (`httptest` / `TestClient`).
-- **Task 16.3:** Real PostgreSQL integration tests (transaction rollback per test or `testcontainers`) covering CRUD + constraints.
-- **Task 16.4:** Race detector / concurrency test (`go test -race ./...` or framework equivalent).
+### Group 16 — SQL Transactions (`FOR UPDATE`), Profiling & Docker *(5 mini-steps)* *(when `{{INCLUDE_SENIOR_GROUPS}} = true`)*
+- **Task 16.1:** Add `stock` / `orders` schema migration (`CHECK (stock >= 0)`).
+- **Task 16.2:** Implement transactional purchase/reservation (`BeginTx` → `defer Rollback` → `SELECT ... FOR UPDATE` → `UPDATE` → `INSERT` → `Commit`).
+- **Task 16.3:** Write a 20-goroutine parallel concurrency test verifying zero overselling.
+- **Task 16.4:** Expose profiling/metrics (`pprof` / Prometheus) on an **internal-only** port (`127.0.0.1:6060`), never public.
+- **Task 16.5:** Multi-stage `Dockerfile` (non-root minimal image) + `docker compose up --build` full-stack verification.
 
 ---
 
-### Group 17 — Production Readiness *(Essential for Senior Roles)*
-- **Task 17.1:** Database transactions (`Begin` / `Commit` / `Rollback`) for multi-step operations (e.g., create order + decrement stock atomically).
-- **Task 17.2:** Graceful shutdown (trap `SIGINT`/`SIGTERM`, stop accepting connections, drain in-flight requests + background workers, close DB pool).
-- **Task 17.3:** Observability: expose Prometheus `/metrics` (request count, latency histogram, DB pool stats) and structured JSON logs.
-- **Task 17.4:** Multi-stage `Dockerfile` + run full app + DB together via `docker compose up --build`.
+### Group 17 — Senior Capstone: Build One Real App End-to-End
+- **Option A — Multi-Tenant Webhook & Event Delivery Engine:** Tenants, endpoints, events, delivery attempts, HMAC-SHA256 signing, worker pool + exponential backoff retries, idempotency keys, `-race` tests.
+- **Option B — Flash-Sale Inventory & Order Reservation API:** Users, products, reservations, orders, `SELECT ... FOR UPDATE` transactions, expiration worker, rate limiting, concurrency stress tests.
+- **Option C — Rate-Limited URL Shortener & Analytics Service:** Short links, Redis/DB caching, async click-event worker pool, structured logs, metrics.
 
 ---
 
-### Group 18 — Capstone: Build Your Own Real App (Choose One)
-Combine every group above into a complete, multi-table, PostgreSQL-backed project:
+## Cheat Sheet & The Golden Pattern (Mandatory Ending Sections)
 
-- **Option A — Production Task & Team Tracker:** Users, Workspaces, Tasks, Audit Logs; role-based access, filtering, pagination, background notifications, full tests.
-- **Option B — Multi-Tenant Webhook & Event Delivery Service:** Subscriptions, Events, Delivery Attempts; HMAC signing, worker pool with exponential backoff retries, idempotency keys, metrics.
-- **Option C — E-Commerce Order & Inventory API:** Products, Categories, Orders, Order Items; transactional stock deduction (`SELECT ... FOR UPDATE`), optimistic locking, pagination, admin routes.
-
----
-
-## Cheat Sheet — Standard Verification Commands
-
-```bash
-# Health / GET
-curl -i http://127.0.0.1:{{PORT}}/health
-
-# Query & Pagination
-curl "http://127.0.0.1:{{PORT}}/items?skip=0&limit=5"
-
-# POST JSON
-curl -i -X POST http://127.0.0.1:{{PORT}}/items \
-  -H "Content-Type: application/json" \
-  -d '{"name": "Laptop", "price": 999.0}'
-
-# Headers & Auth
-curl -i -H "X-API-Key: secret" http://127.0.0.1:{{PORT}}/api/v1/admin/stats
-
-# Form & File Upload
-curl -X POST http://127.0.0.1:{{PORT}}/login -d "username=alice&password=pass"
-curl -X POST http://127.0.0.1:{{PORT}}/upload -F "file=@myfile.txt"
-
-# Docker & DB Inspection
-docker compose up -d
-docker compose ps
-docker compose logs -f postgres
-```
+Every generated `TASK_LIST.md` MUST end with:
+1. **Cheat Sheet — Verification Commands:** Ready-to-copy `curl`, test/race, linter, and Docker/`psql` commands.
+2. **The Golden Pattern:** One 20–30 line canonical handler snippet showing the stack's idiomatic flow:
+   `Parse & Validate Input → Call Service with Context → Map Domain Errors → Write JSON Response`.
 
 ---
 
-## The Golden Pattern (Framework-Specific Reference)
+## Prompt to Generate a New Mini-Step `TASK_LIST.md`
 
-When generating a concrete `TASK_LIST.md` from this template, end with one **20–30 line idiomatic snippet** showing how a single route connects:
-1. **Request parsing & validation**
-2. **Service / DB injection via context or struct**
-3. **Structured error handling**
-4. **JSON response + status code**
-
----
-
-## How to Use This File to Generate a New Task List
-
-Prompt yourself (or an AI) with:
-
-> *"Using `LEARNING_LAB_TEMPLATE.md`, generate a complete, step-by-step `TASK_LIST.md` for **{{LANGUAGE}}** using **{{FRAMEWORK}}** and **{{DATABASE}}** to build **{{APP_IDEA}}**. Include Groups 0–18, exact file paths, concrete verification commands, and the Golden Pattern at the end."*
+> *"Using `LEARNING_LAB_TEMPLATE.md` and `TASK_LIST_TEMPLATE.md`, generate a strict mini-step `TASK_LIST.md` for **{{LANGUAGE}}** + **{{FRAMEWORK}}** + **{{DATABASE}}** (`{{INCLUDE_SENIOR_GROUPS}}`). Keep every task atomic (one small file, method, or test per task — never bundle multiple features together), include exact file paths, symbol names, `curl`/DB/`test` verification commands, and end with the Cheat Sheet and Golden Pattern. Do not write the application source code."*
