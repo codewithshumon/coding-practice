@@ -27,10 +27,10 @@
 | **2** | `Type` | `AWS services` | `$0` | **No** |
 | **3** | `Services` | `com.amazonaws.us-east-2.<service>` (**Type = `Interface`**) | `$0.01/hr` per AZ + `$0.01/GB` | **No** |
 | **4** | `VPC` | `vpc-0fcfda76ad0940eec (voiceseek-prod-vpc)` | `$0` | **No** |
-| **5** | `Additional settings → Enable DNS name` | **Checked** (`Private DNS` = Enabled) | `$0` | Yes |
-| **6** | `Subnets` | Select Private App Subnets (`private-app-2a` + `2b` + `2c`, or `2a`+`2b`) | Determines hourly cost | Yes |
-| **7** | `Subnet IP address` | Keep `Auto-assign` | `$0` | **No** |
-| **8** | `Security groups` | Check **`voiceseek-vpce-sg`** *(uncheck default SG!)* | `$0` | Yes |
+| **5** | `Additional settings → Enable private DNS name` | **Checked** (`Private DNS` = Enabled) | `$0` | Yes |
+| **6** | `Subnets` (`Availability Zone` + `Subnet ID`) | Check AZs (`2a`, `2b`, `2c` or `2a`+`2b`) & pick **`voiceseek-prod-private-app-*`** | Determines hourly cost | Yes |
+| **7** | `Designate IP addresses` / `IP address type` | Leave `Designate IP addresses` **Unchecked** (`Auto-assign`) & `IPv4` | `$0` | **No** |
+| **8** | `Security groups` | Check **`voiceseek-vpce-sg`** (`sg-0d06c7efc32cf6510`) *(uncheck default SG!)* | `$0` | Yes |
 | **9** | `Policy` | `Full access` *(or restricted custom policy)* | `$0` | Yes |
 | **10** | `Tags` | `Name = voiceseek-prod-<service>-vpce` | `$0` | Yes |
 
@@ -51,13 +51,13 @@
 ### Field 1 – 4: `Name tag`, `Type`, `Services`, `VPC`
 * **Why `Interface` instead of `Gateway`?** Only S3 and DynamoDB have free Gateway Endpoints. All other AWS APIs drop private **ENIs** inside your subnets via AWS PrivateLink (`Type = Interface`).
 
-### Field 5: `Additional settings → Enable DNS name` (`Private DNS`)
-* **Exact Value:** **Checked** (`Enabled`).
+### Field 5: `Additional settings → Enable private DNS name` (`Private DNS`)
+* **Exact Value:** **Checked** (`Enabled`) + `DNS record IP type = IPv4`.
 * **Why:** Creates an invisible VPC Route 53 private DNS mapping so `secretsmanager.us-east-2.amazonaws.com` (and `ssm...`, `logs...`) automatically resolves to your private ENI IP (`10.0.x.x`) instead of a public AWS IP.
 * **Requirement:** Works **only** because we enabled `Enable DNS resolution` and `Enable DNS hostnames` in Mini-Step `1.1b`!
 
-### Field 6 & 7: `Subnets` (Private App Subnets)
-* **Exact Values:** Expand each Availability Zone (`us-east-2a`, `us-east-2b`, `us-east-2c`) and select **`voiceseek-prod-private-app-2a`**, **`2b`**, **`2c`** (never Public Subnets or Data Subnets!).
+### Field 6 & 7: `Subnets` (Private App Subnets) & `Designate IP addresses`
+* **Exact Values:** Check the Availability Zone checkboxes (`use2-az1 (us-east-2a)`, `use2-az2 (us-east-2b)`, `use2-az3 (us-east-2c)`) and in each **`Subnet ID`** dropdown select **`voiceseek-prod-private-app-2a`**, **`2b`**, **`2c`** (never Public Subnets or Data Subnets!). Leave **`Designate IP addresses`** unchecked so AWS auto-assigns private IPs from your `/19` subnets.
 * **Why:** AWS places 1 ENI per selected AZ. Even if you only select `2a` + `2b` (`2` AZs) to save money, instances in `2c` can still reach those ENIs over local VPC routing (`10.0.0.0/16 → local`). For maximum zero-cross-AZ latency & HA in production, select all `3` Private App Subnets.
 
 ### Field 8: `Security groups`
