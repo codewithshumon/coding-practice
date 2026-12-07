@@ -52,15 +52,19 @@ description: Project-level rules and persistent memory for AWS EC2, EKS, and Far
   2. **Traditional EC2 Without Docker (`CURRENT — Active`):** `/mnt/D/coding-practice/platform-engineer/cloud-service/work-on/aws/ec2/voiceseek-ec2-complete-runbook.md`
   3. **Amazon EKS (`NEXT`):** `/mnt/D/coding-practice/platform-engineer/cloud-service/work-on/aws/eks/voiceseek-eks-complete-runbook.md`
 * **Topic Q&A Knowledge Base (`/mnt/D/coding-practice/platform-engineer/cloud-service/QnA/aws/`):**
-  * `vpc-and-subnets-qna.md` (`Q1`–`Q3`: VPC vs Subnet CIDRs & rules, Why 3 Public Subnets, How to check region AZs)
+  * `vpc-and-subnets-qna.md` (`Q1`–`Q6`: VPC vs Subnet CIDRs & rules, Why 3 Public Subnets, How to check region AZs, Whether more than 9 subnets are needed, Full 9-subnet mental model & traffic flow, Intuitive `/16`/`/19`/`/20`/`/21` math)
 * **Current Position in EC2 Track:**
   * **Step:** `Step 1: Multi-AZ 3-Tier VPC, NAT Gateways & VPC Endpoints` (`ec2/step-01-multi-az-vpc/`)
   * **Created Resources:**
     * `voiceseek-prod-vpc` (`vpc-0fcfda76ad0940eec`, `10.0.0.0/16`, DNS resolution & hostnames `Enabled`)
     * Public Subnets: `voiceseek-prod-public-2a` (`subnet-0a47e53997ce3affb`), `2b` (`subnet-091b511eed594bce3`), `2c` (`subnet-02ec9397a112d427e`)
+    * Private App Subnets: `voiceseek-prod-private-app-2a` (`subnet-01c81ad9f5f5ce5e1`), `2b` (`subnet-0ee67bec3187b3304`), `2c` (`subnet-0e410e4e75c97b88c`)
+    * Isolated Data Subnets: `voiceseek-prod-data-2a` (`subnet-04dfe9d7b0583d601`), `2b` (`subnet-084636d4c442ee0a0`), `2c` (`subnet-0a2bd369b8b84563d`)
   * **Completed Sub-Step Files:**
     * `ec2/step-01-multi-az-vpc/01-create-base-vpc.md`
     * `ec2/step-01-multi-az-vpc/02-enable-vpc-dns-settings.md`
     * `ec2/step-01-multi-az-vpc/03-create-public-subnets.md`
     * `ec2/step-01-multi-az-vpc/04-create-private-app-subnets.md`
-  * **Pending Action:** User is creating the 3 Private App Subnets (`voiceseek-prod-private-app-2a`, `2b`, `2c`); next mini-step is creating the 3 **Isolated Data Subnets** (`1.1e`).
+    * `ec2/step-01-multi-az-vpc/05-create-isolated-data-subnets.md`
+    * `ec2/step-01-multi-az-vpc/06-create-and-attach-igw.md`
+  * **Pending Action:** User is creating & attaching `voiceseek-prod-igw` to `vpc-0fcfda76ad0940eec`; next mini-step is **NAT Gateways** (`1.2b`).
