@@ -30,6 +30,17 @@ description: Project-level rules and persistent memory for AWS EC2, EKS, and Far
 4. **Always Include a Short Summary in Chat:**
    - Every time you create or update a step/sub-step guide file, **always include a concise summary directly in your chat response** covering what each field does, why that value is chosen, and the key production/interview gotchas—alongside the exact action for the current mini-step.
 
+5. **Auto-Create / Update Topic Q&A Files (`cloud-service/QnA/`):**
+   - Base Q&A directory: `/mnt/D/coding-practice/platform-engineer/cloud-service/QnA/<provider>/` (e.g., `QnA/aws/`, `QnA/azure/`, `QnA/gcp/`, `QnA/cloudflare/`).
+   - Whenever the user asks **any question on any topic** (conceptual, architectural, CIDR math, security, troubleshooting, interview "why", etc.):
+     1. Identify the topic and map it to a clean kebab-case topic file inside `QnA/<provider>/` (e.g., `vpc-and-subnets-qna.md`, `iam-and-security-qna.md`, `ec2-and-asg-qna.md`, `rds-and-cache-qna.md`, `eks-and-k8s-qna.md`).
+     2. **Update the existing topic file** if one already exists for that topic (append a numbered `## Q<N>: ...` section) instead of creating duplicate files; create a new topic file only for a new topic.
+     3. Inside each `## Q<N>` entry, include:
+        - **`### Short Summary`**
+        - **`### Detailed Explanation`** (exact math, rules, examples, CLI/Terraform/Console details)
+        - **`### Common Gotchas & Interview Takeaways`**
+     4. Also answer clearly in chat and link to the updated Q&A file.
+
 ---
 
 ## 2. Project Memory & Current Progress
@@ -40,11 +51,16 @@ description: Project-level rules and persistent memory for AWS EC2, EKS, and Far
   1. **ECS Fargate (`COMPLETED`):** `/mnt/D/coding-practice/platform-engineer/cloud-service/work-on/aws/fargate/voiceseek-complete-aws-devops-runbook.md`
   2. **Traditional EC2 Without Docker (`CURRENT — Active`):** `/mnt/D/coding-practice/platform-engineer/cloud-service/work-on/aws/ec2/voiceseek-ec2-complete-runbook.md`
   3. **Amazon EKS (`NEXT`):** `/mnt/D/coding-practice/platform-engineer/cloud-service/work-on/aws/eks/voiceseek-eks-complete-runbook.md`
+* **Topic Q&A Knowledge Base (`/mnt/D/coding-practice/platform-engineer/cloud-service/QnA/aws/`):**
+  * `vpc-and-subnets-qna.md` (`Q1`–`Q3`: VPC vs Subnet CIDRs & rules, Why 3 Public Subnets, How to check region AZs)
 * **Current Position in EC2 Track:**
   * **Step:** `Step 1: Multi-AZ 3-Tier VPC, NAT Gateways & VPC Endpoints` (`ec2/step-01-multi-az-vpc/`)
-  * **Created Resources:** `voiceseek-prod-vpc` (`vpc-0fcfda76ad0940eec`, `10.0.0.0/16`, DNS resolution & DNS hostnames `Enabled`)
+  * **Created Resources:**
+    * `voiceseek-prod-vpc` (`vpc-0fcfda76ad0940eec`, `10.0.0.0/16`, DNS resolution & hostnames `Enabled`)
+    * Public Subnets: `voiceseek-prod-public-2a` (`subnet-0a47e53997ce3affb`), `2b` (`subnet-091b511eed594bce3`), `2c` (`subnet-02ec9397a112d427e`)
   * **Completed Sub-Step Files:**
     * `ec2/step-01-multi-az-vpc/01-create-base-vpc.md`
     * `ec2/step-01-multi-az-vpc/02-enable-vpc-dns-settings.md`
     * `ec2/step-01-multi-az-vpc/03-create-public-subnets.md`
-  * **Pending Action:** User is creating the 3 Public Subnets (`voiceseek-prod-public-2a`, `2b`, `2c`); next mini-step is creating the 3 **Private App Subnets** (`1.1d`).
+    * `ec2/step-01-multi-az-vpc/04-create-private-app-subnets.md`
+  * **Pending Action:** User is creating the 3 Private App Subnets (`voiceseek-prod-private-app-2a`, `2b`, `2c`); next mini-step is creating the 3 **Isolated Data Subnets** (`1.1e`).
