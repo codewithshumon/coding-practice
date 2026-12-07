@@ -27,6 +27,9 @@ description: Project-level rules and persistent memory for AWS EC2, EKS, and Far
 3. **Real-World Production Depth (Job Preparation Mode):**
    - Never skip or water down real-world production tools/practices even if the VoiceSeek app doesn't strictly require them. Explain and document everything used in real-world production for that category.
 
+4. **Always Include a Short Summary in Chat:**
+   - Every time you create or update a step/sub-step guide file, **always include a concise summary directly in your chat response** covering what each field does, why that value is chosen, and the key production/interview gotchas—alongside the exact action for the current mini-step.
+
 ---
 
 ## 2. Project Memory & Current Progress
