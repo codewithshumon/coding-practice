@@ -4,5 +4,5 @@
 * **Topic Q&A Knowledge Base:** `/mnt/D/coding-practice/platform-engineer/cloud-service/QnA/aws/` (auto-create/update topic files on every question; current: `vpc-and-subnets-qna.md`).
 * **Tracks:**
   1. `fargate/` — **COMPLETED**
-  2. `ec2/` — **IN PROGRESS** (all 3 Route Tables wired, 0 unassociated subnets; current: `11-s3-vpc-gateway-endpoint.md` — S3 Gateway Endpoint → next: `1.3b`/`1.4` Endpoints & Flow Logs)
+  2. `ec2/` — **IN PROGRESS** (`voiceseek-prod-s3-endpoint` created; current: `12-vpce-security-group.md` — `voiceseek-vpce-sg` → next: `13-privatelink-interface-endpoints.md` & `1.4` VPC Flow Logs)
   3. `eks/` — **UPCOMING**

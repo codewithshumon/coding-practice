@@ -39,10 +39,10 @@
 
 ---
 
-### Field 2: `Type` (Service category)
-* **Exact Field Name:** `Type`
-* **Exact Value to Put:** **`AWS services`**
-* **Why We Put This Value:** We are connecting directly to an official AWS service (`Amazon S3`), rather than a partner/custom PrivateLink service (`Endpoint services`) or VPC Lattice resource.
+### Field 2: `Type` (Service category) & `Service Region`
+* **Exact Field Names:** `Type` and `Service Region` (`Enable Cross Region endpoint`)
+* **Exact Values to Put:** **`AWS services`** and keep **`Enable Cross Region endpoint` Unchecked** *(connect to `us-east-2` S3 in the same region)*.
+* **Why We Put This Value:** We are connecting directly to Amazon S3 in `us-east-2` (`$0.00`), rather than a partner/custom PrivateLink service (`Endpoint services`) or cross-region paid endpoint.
 
 ---
 
@@ -60,10 +60,13 @@
 
 ---
 
-### Field 4: `VPC`
-* **Exact Field Name:** `VPC`
-* **Exact Value to Put:** `vpc-0fcfda76ad0940eec (voiceseek-prod-vpc)`
-* **Why We Put This Value:** Links the S3 Gateway Endpoint to our production VPC so its route tables appear in the list below.
+### Field 4: `VPC` & `Additional settings` (`IP address type` / `DNS record IP type`)
+* **Exact Field Names:** `VPC`, `IP address type`, `DNS record IP type`
+* **Exact Values to Put:**
+  * `VPC`: `vpc-0fcfda76ad0940eec (voiceseek-prod-vpc)`
+  * `IP address type`: **`IPv4`** *(our VPC is IPv4-only)*
+  * `DNS record IP type`: **`Service defined`** *(default)*
+* **Why We Put This Value:** Links the S3 Gateway Endpoint to our production IPv4 VPC so its route tables appear in the list below.
 
 ---
 

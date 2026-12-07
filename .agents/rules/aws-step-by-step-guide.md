@@ -53,7 +53,7 @@ description: Project-level rules and persistent memory for AWS EC2, EKS, and Far
   2. **Traditional EC2 Without Docker (`CURRENT — Active`):** `/mnt/D/coding-practice/platform-engineer/cloud-service/work-on/aws/ec2/voiceseek-ec2-complete-runbook.md`
   3. **Amazon EKS (`NEXT`):** `/mnt/D/coding-practice/platform-engineer/cloud-service/work-on/aws/eks/voiceseek-eks-complete-runbook.md`
 * **Topic Q&A Knowledge Base (`/mnt/D/coding-practice/platform-engineer/cloud-service/QnA/aws/`):**
-  * `vpc-and-subnets-qna.md` (`Q1`–`Q10`: VPC vs Subnet CIDRs & rules, Why 3 Public Subnets, How to check region AZs, Whether more than 9 subnets are needed, Full 9-subnet mental model & traffic flow, Intuitive `/16`/`/19`/`/20`/`/21` math, How Attach IGW works, How NAT Gateway works, Manual vs Auto Elastic IPs, How Route Tables & Longest Prefix Match work)
+  * `vpc-and-subnets-qna.md` (`Q1`–`Q11`: VPC vs Subnet CIDRs & rules, Why 3 Public Subnets, How to check region AZs, Whether more than 9 subnets are needed, Full 9-subnet mental model & traffic flow, Intuitive `/16`/`/19`/`/20`/`/21` math, How Attach IGW works, How NAT Gateway works, Manual vs Auto Elastic IPs, How Route Tables & LPM work, How Interface Endpoints / PrivateLink work)
 * **Current Position in EC2 Track:**
   * **Step:** `Step 1: Multi-AZ 3-Tier VPC, NAT Gateways & VPC Endpoints` (`ec2/step-01-multi-az-vpc/`)
   * **Created Resources:**
@@ -66,6 +66,7 @@ description: Project-level rules and persistent memory for AWS EC2, EKS, and Far
     * Public Route Table: `voiceseek-prod-public-rt` (`rtb-05388269290649ac0`, `0.0.0.0/0 → igw-07e6679a0e64619b9`, 3 Public Subnets associated)
     * Private App Route Table: `voiceseek-prod-private-app-rt` (`rtb-054d35aedbea1ca39`, `0.0.0.0/0 → nat-0e79c3e623fe6e538`, 3 Private App Subnets associated)
     * Isolated Data Route Table: `voiceseek-prod-data-rt` (`rtb-03a3eed1987bb6c2d`, `10.0.0.0/16 → local` only, 3 Data Subnets associated, 0 unassociated subnets left)
+    * S3 Gateway Endpoint: `voiceseek-prod-s3-endpoint` (`vpce-09ce3dd6453d13f73`, `Gateway`, attached to `rtb-054d35aedbea1ca39`, `$0.00`)
   * **Completed Sub-Step Files:**
     * `ec2/step-01-multi-az-vpc/01-create-base-vpc.md`
     * `ec2/step-01-multi-az-vpc/02-enable-vpc-dns-settings.md`
@@ -78,4 +79,6 @@ description: Project-level rules and persistent memory for AWS EC2, EKS, and Far
     * `ec2/step-01-multi-az-vpc/09-private-app-route-table.md`
     * `ec2/step-01-multi-az-vpc/10-isolated-data-route-table.md`
     * `ec2/step-01-multi-az-vpc/11-s3-vpc-gateway-endpoint.md`
-  * **Pending Action:** User is creating the free S3 VPC Gateway Endpoint (`voiceseek-prod-s3-endpoint`) attached to `rtb-054d35aedbea1ca39`; next mini-step is **Interface Endpoints & VPC Flow Logs (`1.3b` / `1.4`)**.
+    * `ec2/step-01-multi-az-vpc/12-vpce-security-group.md`
+    * `ec2/step-01-multi-az-vpc/13-privatelink-interface-endpoints.md`
+  * **Pending Action:** User decided to create and keep PrivateLink Interface Endpoints (to delete during final teardown). Current mini-step is **Create `voiceseek-vpce-sg` Security Group (`1.3b`)** → next: **Create Interface Endpoints (`1.3c`)** → **VPC Flow Logs (`1.4`)**.
