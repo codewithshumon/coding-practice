@@ -39,5 +39,8 @@ description: Project-level rules and persistent memory for AWS EC2, EKS, and Far
   3. **Amazon EKS (`NEXT`):** `/mnt/D/coding-practice/platform-engineer/cloud-service/work-on/aws/eks/voiceseek-eks-complete-runbook.md`
 * **Current Position in EC2 Track:**
   * **Step:** `Step 1: Multi-AZ 3-Tier VPC, NAT Gateways & VPC Endpoints` (`ec2/step-01-multi-az-vpc/`)
-  * **Completed Sub-Step File:** `ec2/step-01-multi-az-vpc/01-create-base-vpc.md` (`voiceseek-prod-vpc`, `10.0.0.0/16`, `VPC only`, `No IPv6`, `Default` tenancy, `None` VPC encryption control)
-  * **Pending Action:** User is creating `voiceseek-prod-vpc` on the AWS Console; next mini-step is enabling **DNS hostnames** (`Actions → Edit VPC settings`) and then creating the **3-tier Subnets**.
+  * **Created Resource:** `voiceseek-prod-vpc` (`vpc-0fcfda76ad0940eec`, `10.0.0.0/16` in `us-east-2`)
+  * **Completed Sub-Step Files:**
+    * `ec2/step-01-multi-az-vpc/01-create-base-vpc.md`
+    * `ec2/step-01-multi-az-vpc/02-enable-vpc-dns-settings.md`
+  * **Pending Action:** User is enabling **DNS hostnames** (`Actions → Edit VPC settings`) on `voiceseek-prod-vpc` (`vpc-0fcfda76ad0940eec`); next mini-step is creating the **3-tier Subnets**.
