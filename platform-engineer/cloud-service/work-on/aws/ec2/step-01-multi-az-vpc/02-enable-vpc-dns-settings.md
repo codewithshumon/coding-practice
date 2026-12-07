@@ -11,9 +11,10 @@
 | # | Exact AWS Console Field Name | Value to Select / Check | Cost Impact | Can Be Changed Later? |
 | :--- | :--- | :--- | :--- | :--- |
 | **1** | `Name tag` | Keep `voiceseek-prod-vpc` | `$0` | Yes (anytime) |
-| **2** | `Enable DNS resolution` | **Checked (Enabled)** *(default)* | `$0` | Yes (anytime) |
-| **3** | `Enable DNS hostnames` | **Checked (Enabled)** *(MUST turn ON!)* | `$0` | Yes (anytime) |
-| **4** | `Enable Network Address Usage metrics` | **Unchecked** *(optional — `$0` for VPC NAU, or keep off unless monitoring large enterprise scale)* | `$0` | Yes (anytime) |
+| **2** | `DHCP option set` | Keep default (`dopt-0934036a9221fe764`) | `$0` | Yes (anytime) |
+| **3** | `Enable DNS resolution` | **Checked (Enabled)** *(default)* | `$0` | Yes (anytime) |
+| **4** | `Enable DNS hostnames` | **Checked (Enabled)** *(MUST turn ON!)* | `$0` | Yes (anytime) |
+| **5** | `Enable Network Address Usage metrics` | **Unchecked** *(keep OFF unless monitoring massive multi-team VPC scale)* | `$0` | Yes (anytime) |
 
 ---
 
@@ -26,7 +27,18 @@
 
 ---
 
-### Field 2: `Enable DNS resolution` (`enableDnsSupport`)
+### Field 2: `DHCP option set`
+* **Exact Field Name:** `DHCP option set`
+* **Exact Value to Put:** Keep the default (`dopt-0934036a9221fe764`)
+* **Why We Keep This Value:**
+  * The default AWS DHCP Option Set automatically gives every EC2 instance `domain-name = us-east-2.compute.internal` and `domain-name-servers = AmazonProvidedDNS` (which points to the Route 53 Resolver at `10.0.0.2`).
+* **Everything You Need to Know About This Field:**
+  * **When enterprises customize DHCP Option Sets:** When companies join EC2 instances to a corporate Active Directory domain (`corp.company.internal`), override NTP servers, or route DNS queries to custom on-prem/Bind DNS servers instead of `AmazonProvidedDNS`.
+  * **Gotcha:** DHCP Option Sets are immutable—to change settings, you create a new DHCP Option Set and attach it here. Existing running EC2 instances pick up the change when their DHCP lease renews (or on reboot).
+
+---
+
+### Field 3: `Enable DNS resolution` (`enableDnsSupport`)
 * **Exact Field Name:** `Enable DNS resolution`
 * **Exact Value to Put:** **Checked (`Enabled`)** *(enabled by default)*
 * **Why We Put This Value:**
@@ -39,7 +51,7 @@
 
 ---
 
-### Field 3: `Enable DNS hostnames` (`enableDnsHostnames`)
+### Field 4: `Enable DNS hostnames` (`enableDnsHostnames`)
 * **Exact Field Name:** `Enable DNS hostnames`
 * **Exact Value to Put:** **Checked (`Enabled`)** *(**OFF by default** when using `VPC only`!)*
 * **Why We Put This Value:**
@@ -55,7 +67,7 @@
 
 ---
 
-### Field 4: `Enable Network Address Usage metrics`
+### Field 5: `Enable Network Address Usage metrics`
 * **Exact Field Name:** `Enable Network Address Usage metrics`
 * **Exact Value to Put:** **Unchecked** *(default)*
 * **Why We Put This Value:**
