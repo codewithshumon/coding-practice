@@ -55,7 +55,7 @@ description: Project-level rules and persistent memory for AWS EC2, EKS, and Far
 * **Topic Q&A Knowledge Base (`/mnt/D/coding-practice/platform-engineer/cloud-service/QnA/aws/`):**
   * `vpc-and-subnets-qna.md` (`Q1`–`Q12`: VPC vs Subnet CIDRs & rules, Why 3 Public Subnets, How to check region AZs, Whether more than 9 subnets are needed, Full 9-subnet mental model & traffic flow, Intuitive `/16`/`/19`/`/20`/`/21` math, How Attach IGW works, How NAT Gateway works, Manual vs Auto Elastic IPs, How Route Tables & LPM work, How Interface Endpoints work, Purpose of the 6 exact Interface Endpoints)
   * `s3-object-storage-qna.md` (`Q1`: What Amazon S3 is, Object vs Block/EBS vs EFS, why we use it in VoiceSeek EC2, and real-world production patterns)
-  * `security-groups-and-network-acls-qna.md` (`Q1`: What a Security Group is, stateful ENI-level mechanics, all 7 VoiceSeek chained SGs explained, real-world production zero-trust & SG vs NACL interview guide)
+  * `security-groups-and-network-acls-qna.md` (`Q1`–`Q2`: What a Security Group is, stateful ENI-level mechanics, all 7 VoiceSeek chained SGs; What a Network ACL is, stateless rule evaluation, all Data NACL Inbound/Outbound rules & subnet associations, and real-world production uses)
 * **Current Position in EC2 Track:**
   * **Step:** `Step 1: Multi-AZ 3-Tier VPC, NAT Gateways & VPC Endpoints` (`ec2/step-01-multi-az-vpc/`)
   * **Created Resources:**
@@ -86,7 +86,8 @@ description: Project-level rules and persistent memory for AWS EC2, EKS, and Far
     * Dialer EC2 Security Group: `voiceseek-dialer-sg` (`sg-02ae6cbef7145be1c`, Inbound `TCP 8080` from `sg-0be08d107addfaed4`, zero SSH)
     * RDS Proxy Security Group: `voiceseek-rds-proxy-sg` (`sg-02d2b89ba4a2ac1c9`, Inbound `PostgreSQL 5432` from `sg-059f3405bc4294f68` & `sg-02ae6cbef7145be1c`)
     * Database & Cache Security Group: `voiceseek-db-sg` (`sg-0b9cabe5954c8ba2b`, Inbound `PostgreSQL 5432` from `rds-proxy-sg`, `backend-sg`, `dialer-sg`; `Redis 6379` from `backend-sg`, `dialer-sg`)
+    * Isolated Data Network ACL: `voiceseek-prod-data-nacl` (`acl-022d71b3c353823e8`, `vpc-0fcfda76ad0940eec`, Inbound `100`–`310` & Outbound `100`–`310` saved, associated with 3 Data Subnets `2a`/`2b`/`2c`)
   * **Completed Sub-Step Files:**
     * **Step 1 (`COMPLETED`):** `ec2/step-01-multi-az-vpc/` (`01-create-base-vpc.md` through `15-enable-vpc-flow-logs.md`)
-    * **Step 2 (`IN PROGRESS`):** `ec2/step-02-security-groups-waf/01-create-alb-security-group.md` through `08-create-data-subnet-nacl.md`
-  * **Pending Action:** User completed all 7 Security Groups (latest: `voiceseek-db-sg` `sg-0b9cabe5954c8ba2b`). Current mini-step is **Step 2 — Mini-Step 2.2a: Create `voiceseek-prod-data-nacl`** → next: configure stateless NACL rules & associate 3 Data Subnets (`2.2b`).
+    * **Step 2 (`IN PROGRESS`):** `ec2/step-02-security-groups-waf/01-create-alb-security-group.md` through `12-create-waf-web-acl-basics.md`
+  * **Pending Action:** Sub-parts `2.1` (all 7 SGs) and `2.2` (Data Subnet NACL `acl-022d71b3c353823e8`) COMPLETED. Current mini-step is **Step 2 — Mini-Step 2.3a: Create AWS WAFv2 Web ACL (`voiceseek-prod-waf`, Regional `us-east-2`) — Wizard Step 1** → next: Add 4 AWS Managed Rule Groups (`2.3b`).
