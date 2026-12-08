@@ -17,9 +17,10 @@ description: Agent memory and mandatory Q&A logging rules for the Senior Go net/
 ## 2. Automatic Q&A Update Rule (Always Active)
 Whenever the user asks **any question** related to a task, command, Go concept, error, library, or step from `/home/shumon/Documents/coding-practice/tasks/TASK_LIST.md`:
 
-1. **Answer clearly in chat** (concise, accurate, referencing the relevant Task/Group if applicable).
+1. **Answer clearly in chat** (concise, accurate, easy to understand).
 2. **Always update `/home/shumon/Documents/coding-practice/tasks/task-question-answer.md`:**
-   - Add a short, structured Q&A summary under a clear heading referencing the related task (e.g., `## Task 1.2 — http.Server Timeouts & ServeMux`).
+   - **Never include task numbers** in headings (it is a Q&A log, not a task list).
+   - Use **clean sequential serial numbers** for headings (`## 1. <Topic>`, `## 2. <Topic>`, `## 3. <Topic>`, ...).
    - Include each main point of the question and its answer concisely.
-   - If the user asks follow-up questions on the same task/topic, **update that existing section** instead of creating duplicate sections.
+   - If the user asks follow-up questions on an existing topic, **update that existing section** instead of creating duplicate sections.
    - Keep entries short, accurate, and easy to review later.
