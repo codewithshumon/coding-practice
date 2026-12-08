@@ -31,3 +31,14 @@
   - **Dot in first segment** (`github.com/...`, `practice.com/...`) = External downloadable module with a domain address.
   - Naming a module `practice` (no dot) works locally on your machine, but remote `go get practice` would be rejected because it has no domain to fetch from.
 - **Real-world best practice:** Companies use their real Git path (`github.com/<org>/<service>`); for your own GitHub (`github.com/codewithshumon`), use `github.com/codewithshumon/<repo-name>` (you can update line 1 of `go.mod` anytime before adding internal imports).
+
+
+---
+
+## Task 0.3 — Docker Compose (`docker-compose.yml`) Common Mistakes
+
+**Q: What needs to be fixed in a PostgreSQL `docker-compose.yml` so `docker compose up -d` and healthchecks work?**
+- **Image name:** Must be `postgres:16-alpine` (not `16-alpine service`).
+- **Database name consistency:** `POSTGRES_DB` and the healthcheck `pg_isready -U postgres -d go_db` must use the exact same DB name (`go_db`, not `go_bd` in one and `go_db` in the other).
+- **Container & volume naming:** Use `container_name: postgres`, mount to `/var/lib/postgresql/data` (single `s`, not `postgressql`), and declare the named volume (`pgdata:`) in the top-level `volumes:` block at the bottom of `docker-compose.yml`.
+- **Healthcheck timings:** Adding `interval: 5s`, `timeout: 5s`, and `retries: 5` ensures Compose retries cleanly while Postgres initializes.
