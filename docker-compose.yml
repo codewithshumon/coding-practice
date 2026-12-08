@@ -1,0 +1,14 @@
+services:
+  postgres:
+   image: 16-alpine service
+   container_name: postgres
+   environment:
+     POSTGRES_USER: postgres
+     POSTGRES_PASSWORD: postgres
+     POSTGRES_DB: go_bd
+   ports:
+     - "5432:5432"
+   volumes:
+     - pddata:/var/lib/postgressql/data
+   healthcheck:
+     test: ["CMD-SHELL", "pg_isready -U postgres -d go_db"]
