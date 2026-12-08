@@ -55,6 +55,7 @@ description: Project-level rules and persistent memory for AWS EC2, EKS, and Far
 * **Topic Q&A Knowledge Base (`/mnt/D/coding-practice/platform-engineer/cloud-service/QnA/aws/`):**
   * `vpc-and-subnets-qna.md` (`Q1`–`Q12`: VPC vs Subnet CIDRs & rules, Why 3 Public Subnets, How to check region AZs, Whether more than 9 subnets are needed, Full 9-subnet mental model & traffic flow, Intuitive `/16`/`/19`/`/20`/`/21` math, How Attach IGW works, How NAT Gateway works, Manual vs Auto Elastic IPs, How Route Tables & LPM work, How Interface Endpoints work, Purpose of the 6 exact Interface Endpoints)
   * `s3-object-storage-qna.md` (`Q1`: What Amazon S3 is, Object vs Block/EBS vs EFS, why we use it in VoiceSeek EC2, and real-world production patterns)
+  * `security-groups-and-network-acls-qna.md` (`Q1`: What a Security Group is, stateful ENI-level mechanics, all 7 VoiceSeek chained SGs explained, real-world production zero-trust & SG vs NACL interview guide)
 * **Current Position in EC2 Track:**
   * **Step:** `Step 1: Multi-AZ 3-Tier VPC, NAT Gateways & VPC Endpoints` (`ec2/step-01-multi-az-vpc/`)
   * **Created Resources:**
@@ -78,7 +79,14 @@ description: Project-level rules and persistent memory for AWS EC2, EKS, and Far
       * `monitoring`: `voiceseek-prod-monitoring-vpce` (`vpce-037cf390bb6b9f282`)
     * Flow Logs S3 Bucket: `voiceseek-prod-vpc-flow-logs-043699392309` (`arn:aws:s3:::voiceseek-prod-vpc-flow-logs-043699392309`, `us-east-2`, Block Public Access `ON`, `SSE-S3`)
     * VPC Flow Log: `voiceseek-prod-vpc-flow-logs` (`fl-089b4c208b5288c09`, `All` traffic, `1 minute`, `Parquet`, Hive `Enabled`, `Hourly`, `Active`)
+    * Public ALB Security Group: `voiceseek-alb-sg` (`sg-06c3439b0bb22f5bf`, Inbound `HTTP 80` + `HTTPS 443` from `0.0.0.0/0`)
+    * Frontend EC2 Security Group: `voiceseek-frontend-sg` (`sg-07c9203d516c66299`, Inbound `TCP 3000` from `sg-06c3439b0bb22f5bf`)
+    * Backend EC2 Security Group: `voiceseek-backend-sg` (`sg-059f3405bc4294f68`, Inbound `TCP 4000` from `sg-06c3439b0bb22f5bf` & `sg-07c9203d516c66299`)
+    * Internal ALB Security Group: `voiceseek-internal-alb-sg` (`sg-0be08d107addfaed4`, Inbound `TCP 8080` from `sg-059f3405bc4294f68`)
+    * Dialer EC2 Security Group: `voiceseek-dialer-sg` (`sg-02ae6cbef7145be1c`, Inbound `TCP 8080` from `sg-0be08d107addfaed4`, zero SSH)
+    * RDS Proxy Security Group: `voiceseek-rds-proxy-sg` (`sg-02d2b89ba4a2ac1c9`, Inbound `PostgreSQL 5432` from `sg-059f3405bc4294f68` & `sg-02ae6cbef7145be1c`)
+    * Database & Cache Security Group: `voiceseek-db-sg` (`sg-0b9cabe5954c8ba2b`, Inbound `PostgreSQL 5432` from `rds-proxy-sg`, `backend-sg`, `dialer-sg`; `Redis 6379` from `backend-sg`, `dialer-sg`)
   * **Completed Sub-Step Files:**
     * **Step 1 (`COMPLETED`):** `ec2/step-01-multi-az-vpc/` (`01-create-base-vpc.md` through `15-enable-vpc-flow-logs.md`)
-    * **Step 2 (`IN PROGRESS`):** `ec2/step-02-security-groups-waf/01-create-alb-security-group.md`
-  * **Pending Action:** **Step 1 is 100% COMPLETED!** Current mini-step is **Step 2 — Mini-Step 2.1a: Create `voiceseek-alb-sg`** (`HTTP 80` + `HTTPS 443` from `0.0.0.0/0`) → next: `voiceseek-frontend-sg` & `voiceseek-backend-sg` (`2.1b`).
+    * **Step 2 (`IN PROGRESS`):** `ec2/step-02-security-groups-waf/01-create-alb-security-group.md` through `08-create-data-subnet-nacl.md`
+  * **Pending Action:** User completed all 7 Security Groups (latest: `voiceseek-db-sg` `sg-0b9cabe5954c8ba2b`). Current mini-step is **Step 2 — Mini-Step 2.2a: Create `voiceseek-prod-data-nacl`** → next: configure stateless NACL rules & associate 3 Data Subnets (`2.2b`).
