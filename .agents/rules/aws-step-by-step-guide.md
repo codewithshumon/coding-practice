@@ -54,6 +54,7 @@ description: Project-level rules and persistent memory for AWS EC2, EKS, and Far
   3. **Amazon EKS (`NEXT`):** `/mnt/D/coding-practice/platform-engineer/cloud-service/work-on/aws/eks/voiceseek-eks-complete-runbook.md`
 * **Topic Q&A Knowledge Base (`/mnt/D/coding-practice/platform-engineer/cloud-service/QnA/aws/`):**
   * `vpc-and-subnets-qna.md` (`Q1`–`Q12`: VPC vs Subnet CIDRs & rules, Why 3 Public Subnets, How to check region AZs, Whether more than 9 subnets are needed, Full 9-subnet mental model & traffic flow, Intuitive `/16`/`/19`/`/20`/`/21` math, How Attach IGW works, How NAT Gateway works, Manual vs Auto Elastic IPs, How Route Tables & LPM work, How Interface Endpoints work, Purpose of the 6 exact Interface Endpoints)
+  * `s3-object-storage-qna.md` (`Q1`: What Amazon S3 is, Object vs Block/EBS vs EFS, why we use it in VoiceSeek EC2, and real-world production patterns)
 * **Current Position in EC2 Track:**
   * **Step:** `Step 1: Multi-AZ 3-Tier VPC, NAT Gateways & VPC Endpoints` (`ec2/step-01-multi-az-vpc/`)
   * **Created Resources:**
@@ -75,19 +76,9 @@ description: Project-level rules and persistent memory for AWS EC2, EKS, and Far
       * `ec2messages`: `voiceseek-prod-ec2messages-vpce` (`vpce-03624d62ad9ab59e3`)
       * `logs`: `voiceseek-prod-logs-vpce` (`vpce-080b1223cc5443b0a`)
       * `monitoring`: `voiceseek-prod-monitoring-vpce` (`vpce-037cf390bb6b9f282`)
+    * Flow Logs S3 Bucket: `voiceseek-prod-vpc-flow-logs-043699392309` (`arn:aws:s3:::voiceseek-prod-vpc-flow-logs-043699392309`, `us-east-2`, Block Public Access `ON`, `SSE-S3`)
+    * VPC Flow Log: `voiceseek-prod-vpc-flow-logs` (`fl-089b4c208b5288c09`, `All` traffic, `1 minute`, `Parquet`, Hive `Enabled`, `Hourly`, `Active`)
   * **Completed Sub-Step Files:**
-    * `ec2/step-01-multi-az-vpc/01-create-base-vpc.md`
-    * `ec2/step-01-multi-az-vpc/02-enable-vpc-dns-settings.md`
-    * `ec2/step-01-multi-az-vpc/03-create-public-subnets.md`
-    * `ec2/step-01-multi-az-vpc/04-create-private-app-subnets.md`
-    * `ec2/step-01-multi-az-vpc/05-create-isolated-data-subnets.md`
-    * `ec2/step-01-multi-az-vpc/06-create-and-attach-igw.md`
-    * `ec2/step-01-multi-az-vpc/07-create-nat-gateways.md`
-    * `ec2/step-01-multi-az-vpc/08-public-route-table.md`
-    * `ec2/step-01-multi-az-vpc/09-private-app-route-table.md`
-    * `ec2/step-01-multi-az-vpc/10-isolated-data-route-table.md`
-    * `ec2/step-01-multi-az-vpc/11-s3-vpc-gateway-endpoint.md`
-    * `ec2/step-01-multi-az-vpc/12-vpce-security-group.md`
-    * `ec2/step-01-multi-az-vpc/13-privatelink-interface-endpoints.md`
-    * `ec2/step-01-multi-az-vpc/14-create-flow-logs-s3-bucket.md`
-  * **Pending Action:** All 7 VPC Endpoints (`1` Gateway + `6` Interface) are `Available`! Current mini-step is **Create S3 Bucket for VPC Flow Logs (`1.4a`)** → next: **Enable VPC Flow Logs (`1.4b`)**.
+    * **Step 1 (`COMPLETED`):** `ec2/step-01-multi-az-vpc/` (`01-create-base-vpc.md` through `15-enable-vpc-flow-logs.md`)
+    * **Step 2 (`IN PROGRESS`):** `ec2/step-02-security-groups-waf/01-create-alb-security-group.md`
+  * **Pending Action:** **Step 1 is 100% COMPLETED!** Current mini-step is **Step 2 — Mini-Step 2.1a: Create `voiceseek-alb-sg`** (`HTTP 80` + `HTTPS 443` from `0.0.0.0/0`) → next: `voiceseek-frontend-sg` & `voiceseek-backend-sg` (`2.1b`).

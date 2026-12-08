@@ -19,25 +19,26 @@
 | # | Exact AWS Console Field Name | Value to Put | Cost Impact | Mutability |
 | :--- | :--- | :--- | :--- | :--- |
 | **1** | `AWS Region` | `US East (Ohio) us-east-2` | `$0` | **No** |
-| **2** | `Bucket type` | `General purpose` | `$0.023/GB/mo` | **No** |
+| **2** | `Bucket type` & `Bucket namespace` | `General purpose` & `Global namespace` | `$0.023/GB/mo` | **No** |
 | **3** | `Bucket name` | `voiceseek-prod-vpc-flow-logs-043699392309` | `$0` | **No** |
 | **4** | `Object Ownership` | `ACLs disabled (recommended)` | `$0` | Yes |
 | **5** | `Block Public Access settings for this bucket` | **Checked:** `Block all public access` | `$0` | Yes |
 | **6** | `Bucket Versioning` | `Disable` *(for disposable log bucket; enable on media/backups!)* | `$0` | Yes |
 | **7** | `Tags` *(optional)* | `Name = voiceseek-prod-vpc-flow-logs`, `Environment = prod` | `$0` | Yes |
-| **8** | `Default encryption` | `Server-side encryption with Amazon S3 managed keys (SSE-S3)` | `$0` | Yes |
+| **8** | `Default encryption` & `Default storage class` | `SSE-S3` (`Bucket Key: Enable`) & `Standard` | `$0` | Yes |
 | **9** | `Object Lock` *(Advanced settings)* | `Disable` | `$0` | **No** (can only enable at creation or later with versioning) |
 
 ---
 
 ## Field-by-Field Deep Dive (With Production & Interview Details)
 
-### Field 1 & 2: `AWS Region` & `Bucket type`
-* **Exact Field Names:** `AWS Region` and `Bucket type`
-* **Exact Values to Put:** `US East (Ohio) us-east-2` and **`General purpose`**
+### Field 1 & 2: `AWS Region`, `Bucket type` & `Bucket namespace`
+* **Exact Field Names:** `AWS Region`, `Bucket type`, `Bucket namespace`
+* **Exact Values to Put:** `US East (Ohio) us-east-2`, **`General purpose`**, and **`Global namespace`**
 * **Why:**
   * VPC Flow Logs **must** be delivered to an S3 bucket in the **same region (`us-east-2`)** as the VPC (or pay cross-region transfer fees).
   * `Directory` buckets (S3 Express One Zone) are only for ultra-low-latency ML/HPC workloads at ~7× higher storage cost (`$0.16/GB`)—always use **`General purpose`** for logs, recordings, and artifacts.
+  * `Global namespace` creates a standard S3 bucket name (`s3://voiceseek-prod-vpc-flow-logs-043699392309`); `Account Regional namespace` isolates names strictly per AWS account + region (preventing name squatting, though standard global names with your Account ID suffix work cleanly across all AWS tools/SDKs).
 
 ---
 
