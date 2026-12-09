@@ -85,3 +85,4 @@
 - **Optional `.env` loading:** Call `_ = godotenv.Load("../.env", ".env")` in `Load()` so local runs from `src/` find the root `.env`, while production containers (which inject real OS env vars without a `.env` file) don't crash on a missing `.env`.
 - **Small helper for defaults:** Write `getEnv(key, fallback string) string` (and optionally `getDuration(key string, fallback time.Duration)`) to keep `Load()` clean without repetitive `if` blocks.
 - **Fail fast at startup:** Explicitly validate required fields (`DATABASE_URL`, `API_KEY`) and return an error if empty so the server refuses to boot with broken config rather than failing later at runtime.
+- **Full line-by-line guide:** See [config-go-explain.md](./config-go-explain.md) for every line, why it's written that way, and real-world production examples.

@@ -1,6 +1,6 @@
 ---
 trigger: always_on
-description: Agent memory and mandatory Q&A logging + chat file-guidance rules for the Senior Go net/http learning tasks in tasks/TASK_LIST.md.
+description: Agent memory, Q&A logging, chat file-guidance, and line-by-line explanation rules for the Senior Go net/http learning lab.
 ---
 
 # Go `net/http` Task Learning — Agent Memory & Rules
@@ -10,7 +10,7 @@ description: Agent memory and mandatory Q&A logging + chat file-guidance rules f
 - **Layout:** Root (`.`) holds `docker-compose.yml`, `.gitignore`, `.env`, `Makefile`, `tasks/`; main Go backend lives in `src/` (`src/go.mod` → `module github.com/shumon/go-nethttp`, Go `1.27.4`).
 - **Docker Postgres:** Container `postgres`, user `postgres`, database `go_db`.
 - **Task Checklist:** `/home/shumon/Documents/coding-practice/tasks/TASK_LIST.md`.
-- **Q&A Log File:** `/home/shumon/Documents/coding-practice/tasks/QnA/task-question-answer.md`.
+- **Q&A Folder & Log:** `/home/shumon/Documents/coding-practice/tasks/QnA/` and `/home/shumon/Documents/coding-practice/tasks/QnA/task-question-answer.md`.
 - **User Context:**
   - Already knows Echo; learning pure `net/http` (Go `1.27.4`), PostgreSQL (`pgx/v5`), concurrency, `-race` testing, and production patterns for a **Senior Go Developer** role.
   - GitHub username: `github.com/codewithshumon`.
@@ -33,3 +33,17 @@ Whenever the user asks **any question** related to a task, command, Go concept, 
    - Include each main point of the question and its answer concisely.
    - If the user asks follow-up questions on an existing topic, **update that existing section** instead of creating duplicate sections.
    - Keep entries short, accurate, and easy to review later.
+
+## 4. Line-by-Line File Explanation Rule (Always Active)
+Whenever the user asks to explain a file, snippet, or every line of code in detail:
+1. **Create (or update) a dedicated Markdown file inside `/home/shumon/Documents/coding-practice/tasks/QnA/`** using a clear kebab-case name (e.g., `config-go-explain.md`, `db-go-explain.md`, `main-go-explain.md`).
+2. **File structure (no skipping lines):**
+   - `## Short Summary (TL;DR)` (what it does, why it's needed, real-world production rule).
+   - `## Complete Source Code` (exact file snippet).
+   - `## Line-by-Line Breakdown` covering **every single line / complete statement** with all **5 labeled points**:
+     - **What it is**
+     - **Why we use it like that**
+     - **What it does** — whenever a block/line lists multiple items (e.g., imports, struct fields, parameters), explicitly explain what **each item** is about.
+     - **Easy way to understand it** — always explain using a **short, concrete developer example** (e.g., JavaScript/Node.js, Python/FastAPI, or Go Echo comparison), not vague real-life analogies alone.
+     - **Real-world production case example**
+3. **Give a concise summary in chat** linking to the created `tasks/QnA/<file>-explain.md` file (and link it inside `tasks/QnA/task-question-answer.md` if an entry for that topic exists).
