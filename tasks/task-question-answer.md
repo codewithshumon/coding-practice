@@ -74,3 +74,14 @@
 - **How to fix:**
   - **If you don't need the old volume data:** Run `docker compose down -v && docker compose up -d` so Postgres initializes a fresh `postgres` role and `go_db`.
   - **If you want to keep the old volume data:** Rename the volume in `docker-compose.yml` (e.g., `go_pgdata` instead of `pgdata`) and run `docker compose up -d`.
+
+
+---
+
+## 5. Typed Configuration Loader in Go (`internal/config/config.go`)
+
+**Q: How should `internal/config/config.go` be structured to load `.env`, apply defaults, and fail fast?**
+- **Struct over globals:** Define `type Config struct` with typed fields (`Host`, `Port`, `Env`, `LogLevel`, `DatabaseURL`, `APIKey` as `string`; `ReadTimeout`, `WriteTimeout`, `IdleTimeout` as `time.Duration`) instead of reading `os.Getenv` randomly across handlers.
+- **Optional `.env` loading:** Call `_ = godotenv.Load("../.env", ".env")` in `Load()` so local runs from `src/` find the root `.env`, while production containers (which inject real OS env vars without a `.env` file) don't crash on a missing `.env`.
+- **Small helper for defaults:** Write `getEnv(key, fallback string) string` (and optionally `getDuration(key string, fallback time.Duration)`) to keep `Load()` clean without repetitive `if` blocks.
+- **Fail fast at startup:** Explicitly validate required fields (`DATABASE_URL`, `API_KEY`) and return an error if empty so the server refuses to boot with broken config rather than failing later at runtime.
