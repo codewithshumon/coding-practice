@@ -86,3 +86,14 @@
 - **Small helper for defaults:** Write `getEnv(key, fallback string) string` (and optionally `getDuration(key string, fallback time.Duration)`) to keep `Load()` clean without repetitive `if` blocks.
 - **Fail fast at startup:** Explicitly validate required fields (`DATABASE_URL`, `API_KEY`) and return an error if empty so the server refuses to boot with broken config rather than failing later at runtime.
 - **Full line-by-line guide:** See [config-go-explain.md](./config-go-explain.md) for every line, why it's written that way, and real-world production examples.
+
+
+---
+
+## 6. PostgreSQL Connection Pool (`internal/db/db.go`)
+
+**Q: How should `internal/db/db.go` create and verify a production `pgxpool.Pool`?**
+- **Parse first with `pgxpool.ParseConfig`:** Lets you tune pool limits (`MaxConns`, `MinConns`, `MaxConnLifetime`, `MaxConnIdleTime`) before opening connections.
+- **Create with `pgxpool.NewWithConfig(ctx, cfg)`:** `pgxpool` is concurrency-safe for multiple HTTP handler goroutines (unlike a single `*pgx.Conn`).
+- **Verify immediately with a bounded `Ping`:** Run `pool.Ping(pingCtx)` using a `5 * time.Second` `context.WithTimeout` so startup fails fast if Postgres is unreachable.
+- **Close on failed ping:** If `pool.Ping` returns an error, call `pool.Close()` before returning the error so background pool goroutines do not leak.
