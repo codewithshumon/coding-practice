@@ -62,3 +62,15 @@
   - `timeout: 5s` — marks the check as failed if it hangs past 5 seconds.
   - `retries: 5` — marks the container `unhealthy` only after 5 consecutive failures.
 - **Real benefit:** Shows `(healthy)` in `docker compose ps` and lets dependent services (like a Go `api` container) wait with `depends_on: postgres: condition: service_healthy`.
+
+
+---
+
+## 4. Docker Postgres Error: `FATAL: role "postgres" does not exist`
+
+**Q: Why does `psql -U postgres -d go_db` fail with `role "postgres" does not exist` even though `docker compose ps` shows `(healthy)`?**
+- **Root cause:** The named volume (`coding-practice_pgdata`) already existed from an earlier run/branch with a different database user. When Postgres starts with a non-empty volume, it logs `"PostgreSQL Database directory appears to contain a database; Skipping initialization"` and ignores `POSTGRES_USER`, `POSTGRES_PASSWORD`, and `POSTGRES_DB`.
+- **Why it still says `(healthy)`:** `pg_isready` only checks whether the Postgres server is listening and accepting connection attempts; it exits `0` even if the role doesn't exist.
+- **How to fix:**
+  - **If you don't need the old volume data:** Run `docker compose down -v && docker compose up -d` so Postgres initializes a fresh `postgres` role and `go_db`.
+  - **If you want to keep the old volume data:** Rename the volume in `docker-compose.yml` (e.g., `go_pgdata` instead of `pgdata`) and run `docker compose up -d`.
