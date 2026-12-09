@@ -57,9 +57,9 @@ description: Project-level rules and persistent memory for AWS EC2, EKS, and Far
   * `s3-object-storage-qna.md` (`Q1`: What Amazon S3 is, Object vs Block/EBS vs EFS, why we use it in VoiceSeek EC2, and real-world production patterns)
   * `security-groups-and-network-acls-qna.md` (`Q1`–`Q2`: What a Security Group is, stateful ENI-level mechanics, all 7 VoiceSeek chained SGs; What a Network ACL is, stateless rule evaluation, all Data NACL Inbound/Outbound rules & subnet associations, and real-world production uses)
   * `waf-and-edge-security-qna.md` (`Q1`: What AWS WAFv2 is, L7 vs L3/L4 mechanics, every choice & rule in `voiceseek-prod-waf`, `/webhooks/` rate-limit exclusion, and real-world production rollout & origin-locking patterns)
-  * `iam-kms-and-secrets-qna.md` (`Q1`: What AWS KMS is, Envelope Encryption, every setting & Key Material/Rotation in `alias/voiceseek-prod-kms`, CMK vs AWS-managed keys, and real-world production patterns)
+  * `iam-kms-and-secrets-qna.md` (`Q1`–`Q3`: What AWS KMS is, Envelope Encryption, every setting & Key Material/Rotation in `alias/voiceseek-prod-kms`; What AWS IAM is, Roles/Instance Profiles/STS/IMDSv2, all 3 VoiceSeek least-privilege roles & inline policies; What SSM Parameter Store is, all 4 parameters, `Standard` vs `Advanced` upsell trap & Secrets Manager comparison)
 * **Current Position in EC2 Track:**
-  * **Step:** `Step 3: IAM Roles, KMS Encryption, IMDSv2 & Secrets Manager` (`ec2/step-03-iam-kms-secrets/`)
+  * **Step:** `Step 4: Managed Production Data Tier (RDS, RDS Proxy, ElastiCache & S3)` (`ec2/step-04-managed-data-tier/`)
   * **Created Resources:**
     * `voiceseek-prod-vpc` (`vpc-0fcfda76ad0940eec`, `10.0.0.0/16`, DNS resolution & hostnames `Enabled`)
     * Public Subnets: `voiceseek-prod-public-2a` (`subnet-0a47e53997ce3affb`), `2b` (`subnet-091b511eed594bce3`), `2c` (`subnet-02ec9397a112d427e`)
@@ -92,8 +92,13 @@ description: Project-level rules and persistent memory for AWS EC2, EKS, and Far
     * AWS WAFv2 Protection Pack (Web ACL): `voiceseek-prod-waf` (`id: befcee68-76e3-4db6-802f-4...`, Regional `us-east-2`, 5 rules: `CommonRuleSet`, `SQLiRuleSet`, `KnownBadInputsRuleSet`, `AmazonIpReputationList`, `voiceseek-rate-limit-1500` excluding `/webhooks/`, `1,129 WCU`, ALB association pending Step 7)
     * Customer-Managed KMS Key: `alias/voiceseek-prod-kms` (`keyId: 2c0f4c51-bd14-4da7-8aa7-e2cd8542cbb9`, `arn:aws:kms:us-east-2:043699392309:key/2c0f4c51-bd14-4da7-8aa7-e2cd8542cbb9`, Symmetric, Single-Region `us-east-2`, Automatic 365-day rotation `Enabled`)
     * Frontend EC2 IAM Role: `voiceseek-frontend-ec2-role` (`arn:aws:iam::043699392309:role/voiceseek-frontend-ec2-role`, `AmazonSSMManagedInstanceCore` + `CloudWatchAgentServerPolicy` + `voiceseek-frontend-deploy-and-kms-policy`, ZERO Secrets Manager access)
+    * Backend EC2 IAM Role: `voiceseek-backend-ec2-role` (`arn:aws:iam::043699392309:role/voiceseek-backend-ec2-role`, `AmazonSSMManagedInstanceCore` + `CloudWatchAgentServerPolicy` + `voiceseek-backend-secrets-deploy-kms-policy`)
+    * Dialer EC2 IAM Role: `voiceseek-dialer-ec2-role` (`arn:aws:iam::043699392309:role/voiceseek-dialer-ec2-role`, `AmazonSSMManagedInstanceCore` + `CloudWatchAgentServerPolicy` + `voiceseek-dialer-secrets-deploy-kms-policy`, NO JWT secret / NO media delete)
+    * Secrets Manager (`us-east-2`, KMS `voiceseek-prod-kms`): `voiceseek/prod/jwt`, `voiceseek/prod/telephony` stored (`voiceseek/prod/db` created with RDS in Step 4)
+    * SSM Parameter Store (`us-east-2`, `Standard` `String` `$0.00`): `/voiceseek/prod/cors-origin`, `/voiceseek/prod/dialer-concurrency`, `/voiceseek/prod/frontend/api-url`, `/voiceseek/prod/log-level`
   * **Completed Sub-Step Files:**
     * **Step 1 (`COMPLETED`):** `ec2/step-01-multi-az-vpc/` (`01-create-base-vpc.md` through `15-enable-vpc-flow-logs.md`)
     * **Step 2 (`COMPLETED`):** `ec2/step-02-security-groups-waf/` (`01-create-alb-security-group.md` through `14-add-waf-rate-limit-and-create.md`)
-    * **Step 3 (`IN PROGRESS`):** `ec2/step-03-iam-kms-secrets/01-create-kms-key.md`, `02-create-frontend-iam-role.md`, `03-create-backend-iam-role.md`
-  * **Pending Action:** Mini-Step `3.2a` (`voiceseek-frontend-ec2-role`, `Permissions policies (3)`) COMPLETED. Current mini-step is **Step 3 — Mini-Step 3.2b: Create `voiceseek-backend-ec2-role`** (`AmazonSSMManagedInstanceCore` + `CloudWatchAgentServerPolicy` + `voiceseek-backend-secrets-deploy-kms-policy`) → next: `voiceseek-dialer-ec2-role` (`3.2c`).
+    * **Step 3 (`COMPLETED`):** `ec2/step-03-iam-kms-secrets/` (`01-create-kms-key.md` through `07-create-ssm-parameters.md`)
+    * **Step 4 (`IN PROGRESS`):** `ec2/step-04-managed-data-tier/01-create-media-s3-bucket.md`
+  * **Pending Action:** Step 3 (`IAM Roles, KMS, Secrets Manager & SSM Parameter Store`) is **100% COMPLETED** (`IMDSv2` applied in Step 7 Launch Templates). Current mini-step is **Step 4 — Mini-Step 4.1a: Create Hardened Media S3 Bucket (`voiceseek-prod-media-043699392309`, `us-east-2`, SSE-KMS + Bucket Key + Versioning)** → next: Media Lifecycle/Logging (`4.1b`) → Deploy Artifacts S3 Bucket (`4.1c`).
