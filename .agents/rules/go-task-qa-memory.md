@@ -10,7 +10,7 @@ description: Agent memory and mandatory Q&A logging + chat file-guidance rules f
 - **Layout:** Root (`.`) holds `docker-compose.yml`, `.gitignore`, `.env`, `Makefile`, `tasks/`; main Go backend lives in `src/` (`src/go.mod` → `module github.com/shumon/go-nethttp`, Go `1.27.4`).
 - **Docker Postgres:** Container `postgres`, user `postgres`, database `go_db`.
 - **Task Checklist:** `/home/shumon/Documents/coding-practice/tasks/TASK_LIST.md`.
-- **Q&A Log File:** `/home/shumon/Documents/coding-practice/tasks/task-question-answer.md`.
+- **Q&A Log File:** `/home/shumon/Documents/coding-practice/tasks/QnA/task-question-answer.md`.
 - **User Context:**
   - Already knows Echo; learning pure `net/http` (Go `1.27.4`), PostgreSQL (`pgx/v5`), concurrency, `-race` testing, and production patterns for a **Senior Go Developer** role.
   - GitHub username: `github.com/codewithshumon`.
@@ -27,7 +27,7 @@ Whenever the user asks how to create/write any task or file from `tasks/TASK_LIS
 Whenever the user asks **any question** related to a task, command, Go concept, error, library, or step from `/home/shumon/Documents/coding-practice/tasks/TASK_LIST.md`:
 
 1. **Answer clearly in chat** (concise, accurate, easy to understand).
-2. **Always update `/home/shumon/Documents/coding-practice/tasks/task-question-answer.md`:**
+2. **Always update `/home/shumon/Documents/coding-practice/tasks/QnA/task-question-answer.md`:**
    - **Never include task numbers** in headings (it is a Q&A log, not a task list).
    - Use **clean sequential serial numbers** for headings (`## 1. <Topic>`, `## 2. <Topic>`, `## 3. <Topic>`, ...).
    - Include each main point of the question and its answer concisely.
