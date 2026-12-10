@@ -97,3 +97,4 @@
 - **Create with `pgxpool.NewWithConfig(ctx, cfg)`:** `pgxpool` is concurrency-safe for multiple HTTP handler goroutines (unlike a single `*pgx.Conn`).
 - **Verify immediately with a bounded `Ping`:** Run `pool.Ping(pingCtx)` using a `5 * time.Second` `context.WithTimeout` so startup fails fast if Postgres is unreachable.
 - **Close on failed ping:** If `pool.Ping` returns an error, call `pool.Close()` before returning the error so background pool goroutines do not leak.
+- **Full line-by-line guide:** See [db-go-explain.md](./db-go-explain.md) for every line, why it's written that way, and real-world production examples.
