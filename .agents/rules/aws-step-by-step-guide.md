@@ -60,6 +60,7 @@ description: Project-level rules and persistent memory for AWS EC2, EKS, and Far
   * `iam-kms-and-secrets-qna.md` (`Q1`–`Q3`: What AWS KMS is, Envelope Encryption, every setting & Key Material/Rotation in `alias/voiceseek-prod-kms`; What AWS IAM is, Roles/Instance Profiles/STS/IMDSv2, all 3 VoiceSeek least-privilege roles & inline policies; What SSM Parameter Store is, all 4 parameters, `Standard` vs `Advanced` upsell trap & Secrets Manager comparison)
   * `rds-and-rds-proxy-qna.md` (`Q1`: What Amazon RDS is, under-the-hood EC2+EBS+ENI+DNS mechanics, all `voiceseek-prod-db` configured fields including Free Plan limits vs Multi-AZ/PITR production, RDS Proxy & fallback explanation)
   * `elasticache-valkey-and-redis-qna.md` (`Q1`–`Q2`: Valkey vs Redis OSS compatibility with `ioredis`/`bullmq`/`go-redis` & `Cluster mode disabled`; What Amazon ElastiCache is, RAM vs SSD prep-counter analogy, every `voiceseek-prod-redis` setting, and real-world BullMQ/Socket.IO/Go Dialer production use)
+  * `ec2-deployment-and-ci-cd-architecture-qna.md` (`Q1`–`Q4`: Where `deploy/` lives in startup monorepos vs platform teams; Real-world alternatives to GitHub Actions runners; `AWS CodePipeline + CodeBuild` vs `Jenkins`; Full `deploy/ec2/` file-by-file breakdown & why 3 separate app bundles exist)
 * **Current Position in EC2 Track:**
   * **Step:** `Step 6: Native Runtime Execution (systemd, tmpfs Secrets, CloudWatch & Nginx)` (`ec2/step-06-native-runtime/`)
   * **Created Resources:**
@@ -115,5 +116,5 @@ description: Project-level rules and persistent memory for AWS EC2, EKS, and Far
     * **Step 3 (`COMPLETED`):** `ec2/step-03-iam-kms-secrets/` (`01-create-kms-key.md` through `07-create-ssm-parameters.md`)
     * **Step 4 (`COMPLETED`):** `ec2/step-04-managed-data-tier/` (`01-create-media-s3-bucket.md` through `11-create-elasticache-valkey.md`)
     * **Step 5 (`COMPLETED`):** `ec2/step-05-golden-ami-packer/` (`01-create-packer-builder-iam-role.md` through `04-verify-golden-ami-and-cleanup.md`)
-    * **Step 6 (`IN PROGRESS`):** `ec2/step-06-native-runtime/01-runtime-architecture-and-tmpfs-secrets.md` through `02-create-systemd-tmpfs-and-nginx-bundle.md`
-  * **Pending Action:** User verified `ami-096aab03fcd2eeab9` & `voiceseek-prod-redis` (`master.voiceseek-prod-redis.x4dexy.use2.cache.amazonaws.com:6379`). Created full `deploy/ec2/` runtime bundle. Current mini-step is **Step 6 — Mini-Step 6.3: Run `package-ec2-bundle.sh` to build `frontend`, `backend`, `dialer` release tarballs & upload to S3 `voiceseek-prod-deploy-artifacts-043699392309`** → next (`6.4` / `Step 7`): run Prisma schema migration + Launch Templates, ALB & ASGs!
+    * **Step 6 (`IN PROGRESS`):** `ec2/step-06-native-runtime/01-runtime-architecture-and-tmpfs-secrets.md` through `03-create-github-codeconnection.md`
+  * **Pending Action:** User chose **AWS CodePipeline + CodeBuild** (hands-on console setup, no manual S3 upload). Current mini-step is **Step 6 — Mini-Step 6.3a: Create GitHub Connection `voiceseek-github-conn` (`CodePipeline → Settings → Connections`)** → next: `buildspec.yml` & git push (`6.3b`) → CodeBuild ARM64 project (`6.3c`) → CodePipeline (`6.3d`).
