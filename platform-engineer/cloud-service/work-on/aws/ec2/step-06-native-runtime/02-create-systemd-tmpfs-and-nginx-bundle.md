@@ -17,16 +17,17 @@ Create VoiceSeek's complete **No-Docker production EC2 runtime suite** under `/m
 | `nginx/voiceseek-frontend.conf` | Frontend reverse proxy (`:3000` → `:3001`) | Listens on **`3000`** (matching `voiceseek-frontend-sg`), serves immutable `/_next/static/` cache headers, gzip, and buffers slow clients away from Node's event loop. |
 | `nginx/voiceseek-backend.conf` | Backend reverse proxy (`:4000` → `:4001`) | Listens on **`4000`** (matching `voiceseek-backend-sg`), preserves WebSocket `Upgrade`/`Connection` for **`/socket.io/`**, and routes `/health` cleanly for ALB checks. |
 | `cloudwatch/amazon-cloudwatch-agent.json` | Unified telemetry config | Streams `/var/log/voiceseek/*.log` + `/var/log/nginx/error.log` + memory/disk metrics to CloudWatch over VPC Interface Endpoints (`logs` & `monitoring`). |
-| `scripts/bootstrap-instance.sh` | Launch Template User-Data installer | Pulls `<tier>.tar.gz` from S3, installs configs/units, ensures native ARM64 `node_modules` (`bcrypt` & `@prisma/client` cannot cross-run x86→ARM64!), and starts `systemd`. |
-| `scripts/package-ec2-bundle.sh` | Local build & tarball packager | Cross-compiles Go Dialer for `linux/arm64`, runs `nest build` & `next build` (baking `https://voiceseek.shumon.site` + `wss://voiceseek.shumon.site`), and produces `frontend.tar.gz`, `backend.tar.gz`, and `dialer.tar.gz`. |
+| `scripts/bootstrap-instance.sh` | Launch Template User-Data installer | Pulls `<tier>/bundle.tar.gz` from S3 (matching Step 3 IAM policies), installs configs/units, ensures native ARM64 `node_modules`, and starts `systemd`. |
+| `scripts/package-ec2-bundle.sh` | Reference build & tarball script | Cross-compiles Go Dialer (`linux/arm64`), runs `nest build` & `next build` via `pnpm` (baking `https://voiceseek.shumon.site` + `wss://voiceseek.shumon.site`), and packages `frontend`, `backend`, and `dialer`. |
 
 ---
 
 ## Crucial Real-World Catch Caught Before Building
-* **Native C++ Addons (`bcrypt` + `Prisma` + Next.js SWC):** Because our EC2 instances run on **ARM64 Graviton (`t4g.micro`, `ami-096aab03fcd2eeab9`)** while a developer laptop is typically **x86_64**, copying `node_modules` compiled on x86_64 causes `Exec format error` on `bcrypt.node`.
-* **Clean Solution:** `package-ec2-bundle.sh` packages compiled JS (`dist/`, `.next/`) + `package-lock.json` cleanly, and `bootstrap-instance.sh` installs pure `arm64` production `node_modules` natively on first boot (until Step 8 CI/CD builds directly on `ubuntu-24.04-arm`!).
+* **1. Least-Privilege S3 Prefix Matching:** Your Step 3 IAM roles scope S3 reads strictly to `voiceseek-prod-deploy-artifacts-043699392309/frontend/*`, `backend/*`, and `dialer/*` — so **AWS CodeBuild** uploads `bundle.tar.gz` + `bootstrap-instance.sh` into each tier's own prefix!
+* **2. Native C++ Addons (`bcrypt` + `Prisma` + Next.js SWC):** Running **AWS CodeBuild (`ARM64` / `aarch64`)** installs pure ARM64 `node_modules` natively (`t4g`-compatible), and `bootstrap-instance.sh` also auto-recovers via `pnpm install --prod --frozen-lockfile` if `node_modules` is omitted.
 
 ---
 
 ## Immediate Next Step (`Mini-Step 6.3`)
-Run `deploy/ec2/scripts/package-ec2-bundle.sh` locally to compile & package `frontend.tar.gz`, `backend.tar.gz`, and `dialer.tar.gz`, then upload the release bundle to **`s3://voiceseek-prod-deploy-artifacts-043699392309/releases/current/`**!
+Set up **AWS CodeConnections (`voiceseek-github-conn`) → `buildspec.yml` → AWS CodeBuild (ARM64) → AWS CodePipeline (`voiceseek-prod-pipeline`)** so AWS automatically builds and uploads `<tier>/bundle.tar.gz` to **`s3://voiceseek-prod-deploy-artifacts-043699392309`**!
+

@@ -33,7 +33,7 @@
 ## Field-by-Field Deep Dive
 
 ### 1. Why Keep `5` Newer Noncurrent Versions + `30` Days?
-* Every CI/CD deploy (`GitHub Actions → S3`) uploads a new `bundle.tar.gz` version to `frontend/`, `backend/`, or `dialer/`.
+* Every CI/CD deploy (`AWS CodePipeline / CodeBuild → S3`) uploads a new `bundle.tar.gz` version to `frontend/`, `backend/`, or `dialer/`.
 * Retaining at least **`5` newer noncurrent versions** guarantees that even if you deploy 6 broken releases in one day, your previous working versions remain available for instant rollback — while anything older than `30` days (beyond the latest 5) is automatically purged so your S3 bill stays tiny.
 
 ---

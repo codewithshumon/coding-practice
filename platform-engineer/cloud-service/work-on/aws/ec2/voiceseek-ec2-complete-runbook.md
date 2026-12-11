@@ -24,7 +24,7 @@
 | **Step 5** | Golden AMI Pipeline with HashiCorp Packer (Immutable OS) | 4 sub-parts (5.1 – 5.4) | Pre-Baked Runtimes, Kernel Tuning & CIS Hardening |
 | **Step 6** | Native Runtime Execution (`systemd`, `tmpfs` Secrets, Nginx) | 4 sub-parts (6.1 – 6.4) | Zero-Container Process Management & Cgroup Limits |
 | **Step 7** | Launch Templates, Tiered ASGs, ALB, Route 53 & CloudFront | 5 sub-parts (7.1 – 7.5) | Multi-AZ Auto Scaling, Sticky WebSockets & CDN |
-| **Step 8** | Zero-Downtime CI/CD (GitHub OIDC, CodeDeploy & Instance Refresh) | 4 sub-parts (8.1 – 8.4) | Blue/Green Deploys, Rolling Updates & DB Migrations |
+| **Step 8** | Zero-Downtime CI/CD (`CodePipeline`, `CodeBuild`, `CodeDeploy` & Instance Refresh) | 4 sub-parts (8.1 – 8.4) | CodeConnections GitHub Source, ARM64 Builds, Rolling Deploys & DB Migrations |
 | **Step 9** | Production Observability, Auditing & Patch Management | 4 sub-parts (9.1 – 9.4) | CloudWatch Agent, X-Ray/OTel, Alarms, GuardDuty & SSM |
 | **Step 10** | Terraform IaC Layout, Disaster Recovery & FinOps | 3 sub-parts (10.1 – 10.3) | Infrastructure as Code, Backups & Cost Optimization |
 
@@ -363,21 +363,20 @@ Application Load Balancer (Public Subnets: us-east-2a, 2b, 2c | HTTPS:443 ACM TL
 
 ---
 
-## Step 8: Zero-Downtime CI/CD (GitHub Actions OIDC, CodeDeploy & Instance Refresh)
-**Goal:** Automate builds, security checks, database migrations, and zero-downtime deployments with zero long-lived AWS IAM access keys stored in GitHub.
+## Step 8: Zero-Downtime CI/CD (`AWS CodePipeline`, `CodeBuild`, `CodeDeploy` & Instance Refresh)
+**Goal:** Automate native ARM64 builds, security checks, database migrations, and zero-downtime deployments inside AWS with **AWS CodePipeline + CodeConnections + CodeBuild** (and zero long-lived IAM keys). *(Alternative pattern: GitHub Actions OIDC calling STS `AssumeRoleWithWebIdentity`.)*
 
-* **Sub-part 8.1 — GitHub Actions OIDC Trust (Zero Static AWS Keys):**
-  * Create an IAM OIDC Identity Provider for `token.actions.githubusercontent.com` in AWS IAM.
-  * Create IAM Role `github-actions-voiceseek-deploy` trusting **only** `repo:acoscale/voiceseek:ref:refs/heads/main`.
-  * GitHub workflow uses `aws-actions/configure-aws-credentials@v4` with `role-to-assume` to receive temporary 15-minute STS tokens.
-* **Sub-part 8.2 — Build & Artifact Pipeline (CI):**
-  1. Run unit/integration tests + `npm audit` / `govulncheck` + SAST (`semgrep` / CodeQL).
-  2. Compile **Go binary** (`CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -ldflags="-s -w"`).
-  3. Build **NestJS** (`pnpm build` + pruned prod `node_modules`) and **Next.js** (`pnpm build` standalone).
-  4. Upload **Next.js `/_next/static/*`** to S3 CDN bucket (`--cache-control max-age=31536000,immutable`).
-  5. Package each service bundle + `appspec.yml` + hook scripts → upload `.tar.gz` to `s3://voiceseek-prod-deploy-artifacts/`.
+* **Sub-part 8.1 — AWS CodeConnections (`voiceseek-github-conn`) + IAM Service Roles (Zero Static Keys):**
+  * Create **AWS CodeConnections** (`voiceseek-github-conn`) authorizing the AWS Connector for GitHub App on **`acoscale/voiceseek`** only.
+  * CodePipeline & CodeBuild assume dedicated least-privilege AWS IAM Service Roles (`voiceseek-codebuild-role`, `voiceseek-codepipeline-role`) scoped strictly to `s3://voiceseek-prod-deploy-artifacts-043699392309/*`, `voiceseek-prod-kms`, and CloudWatch Logs.
+* **Sub-part 8.2 — Build & Artifact Pipeline (`AWS CodeBuild` ARM64 + `buildspec.yml`):**
+  1. CodePipeline (`voiceseek-prod-pipeline`) watches `main` via CodeConnections and triggers **AWS CodeBuild** (`Amazon Linux 2023 ARM64` runner so `bcrypt`, `@prisma/client`, Next.js SWC, and Go compile natively for `t4g`).
+  2. Run unit tests + `pnpm audit` / `govulncheck` + static lint.
+  3. Compile **Go binary** (`CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -ldflags="-s -w"`).
+  4. Build **NestJS** (`pnpm build` + prod `node_modules`) and **Next.js** (`pnpm build` with `https://voiceseek.shumon.site` + `wss://voiceseek.shumon.site`).
+  5. Package `dialer.tar.gz`, `backend.tar.gz`, `frontend.tar.gz`, and `bootstrap-instance.sh` (each containing `deploy/ec2/` runtime configs) → upload automatically to `s3://voiceseek-prod-deploy-artifacts-043699392309/releases/current/`.
 * **Sub-part 8.3 — Database Migration Gate (Before Traffic Cutover):**
-  * Run Prisma migrations **once** before rolling out new app servers via **AWS SSM Run Command** targeting a single tagged EC2 instance (or dedicated short-lived CodeBuild runner in the VPC) — **never** run `prisma migrate deploy` concurrently inside 10 booting ASG instances!
+  * Run `pnpm prisma migrate deploy` **once** before rolling out new app servers via **CodeBuild VPC runner** (in `Private App Subnets`) or **AWS SSM Run Command** targeting one Backend instance — **never** run `prisma migrate deploy` concurrently inside 10 booting ASG instances!
   * Rule: Always write **backward-compatible (expand-and-contract) migrations** so old instances running during a rolling deploy don't crash on missing columns.
 * **Sub-part 8.4 — Two Production Deployment Strategies (CD):**
   * **Strategy A — AWS CodeDeploy Blue/Green or Rolling (Fast Code Deploys ~60s):**
@@ -436,7 +435,7 @@ Application Load Balancer (Public Subnets: us-east-2a, 2b, 2c | HTTPS:443 ACM TL
   ├── bootstrap/                 # S3 state bucket (versioned + KMS) & state lock
   ├── modules/
   │   ├── vpc/                   # 3-tier VPC, NATs, Endpoints, Flow Logs
-  │   ├── security/              # WAFv2, KMS, SGs, IAM Roles & OIDC
+  │   ├── security/              # WAFv2, KMS, SGs, IAM Roles & CodePipeline/CodeBuild Roles
   │   ├── data/                  # RDS Multi-AZ, RDS Proxy, ElastiCache, S3
   │   ├── alb-cdn/               # ALB, ACM, Route 53, CloudFront
   │   └── ec2-tier/              # Reusable Launch Template + ASG + Target Group + Alarms

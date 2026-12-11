@@ -39,7 +39,7 @@
   * `voiceseek-frontend-ec2-role` → `s3://voiceseek-prod-deploy-artifacts-043699392309/frontend/*`
   * `voiceseek-backend-ec2-role` → `s3://voiceseek-prod-deploy-artifacts-043699392309/backend/*`
   * `voiceseek-dialer-ec2-role` → `s3://voiceseek-prod-deploy-artifacts-043699392309/dialer/*`
-* **Why `Bucket Versioning = Enable`?** Allows **instant rollback** in CodeDeploy / GitHub Actions by deploying a previous object `VersionId` if a bad release goes out!
+* **Why `Bucket Versioning = Enable`?** Allows **instant rollback** in CodePipeline / CodeDeploy by deploying a previous object `VersionId` if a bad release goes out!
 * **Why `SSE-KMS` (`voiceseek-prod-kms`) + `Bucket Key = Enable`?** Remember your EC2 roles have `kms:ViaService = s3.us-east-2.amazonaws.com` specifically so EC2 instances can decrypt KMS-encrypted release bundles during `CodeDeploy` or `ASG Instance Refresh`!
 
 ---
