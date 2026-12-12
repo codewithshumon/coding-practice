@@ -31,16 +31,19 @@ description: Project-level rules and persistent memory for AWS EC2, EKS, and Far
 4. **Always Include a Short Summary in Chat:**
    - Every time you create or update a step/sub-step guide file, **always include a concise summary directly in your chat response** covering what each field does, why that value is chosen, and the key production/interview gotchas—alongside the exact action for the current mini-step.
 
-5. **Auto-Create / Update Topic Q&A Files (`cloud-service/QnA/`):**
+5. **Propose & Write Separate Topic Q&A Files (`cloud-service/QnA/`) — Ask Permission First:**
    - Base Q&A directory: `/mnt/D/coding-practice/platform-engineer/cloud-service/QnA/<provider>/` (e.g., `QnA/aws/`, `QnA/azure/`, `QnA/gcp/`, `QnA/cloudflare/`).
-   - Whenever the user asks **any question on any topic** (conceptual, architectural, CIDR math, security, troubleshooting, interview "why", etc.):
-     1. Identify the topic and map it to a clean kebab-case topic file inside `QnA/<provider>/` (e.g., `vpc-and-subnets-qna.md`, `iam-and-security-qna.md`, `ec2-and-asg-qna.md`, `rds-and-cache-qna.md`, `eks-and-k8s-qna.md`).
-     2. **Update the existing topic file** if one already exists for that topic (append a numbered `## Q<N>: ...` section) instead of creating duplicate files; create a new topic file only for a new topic.
-     3. Inside each `## Q<N>` entry, include:
-        - **`### Short Summary`**
-        - **`### Detailed Explanation`** (exact math, rules, examples, CLI/Terraform/Console details)
-        - **`### Common Gotchas & Interview Takeaways`**
-     4. Also answer clearly in chat and link to the updated Q&A file.
+   - **Ask Permission BEFORE Writing Q&A Files:** Whenever we work on any new service, feature, or topic (unless the user explicitly says `skip QnA`), **first show the exact proposed question(s) and target file name(s) to the user and ask for their permission** before generating answers or creating/updating any Q&A file.
+   - **Separate File Per Topic:** Keep distinct services/features in separate kebab-case topic files (e.g., `application-load-balancer-qna.md`, `target-groups-and-health-checks-qna.md`, `launch-templates-and-auto-scaling-qna.md`) rather than bundling unrelated topics into one file. Only append `## Q<N>: ...` to an existing file if the new question belongs strictly to that exact same topic.
+   - **Required Pattern (matching `waf-and-edge-security-qna.md`):**
+     1. **`### Short Summary`**
+     2. **`### Detailed Explanation`** containing:
+        - `#### 1. Easy Mental Model`
+        - `#### 2. How It Works Under the Hood`
+        - `#### 3. Explaining Everything We Configured`
+        - `#### 4. How It Is Used in Real-World Production`
+     3. **`### Common Gotchas & Interview Takeaways`**
+   - After writing the approved Q&A file(s), link to them in chat and update `GEMINI.md` + this file's index.
 
 ---
 
@@ -52,15 +55,8 @@ description: Project-level rules and persistent memory for AWS EC2, EKS, and Far
   1. **ECS Fargate (`COMPLETED`):** `/mnt/D/coding-practice/platform-engineer/cloud-service/work-on/aws/fargate/voiceseek-complete-aws-devops-runbook.md`
   2. **Traditional EC2 Without Docker (`CURRENT — Active`):** `/mnt/D/coding-practice/platform-engineer/cloud-service/work-on/aws/ec2/voiceseek-ec2-complete-runbook.md`
   3. **Amazon EKS (`NEXT`):** `/mnt/D/coding-practice/platform-engineer/cloud-service/work-on/aws/eks/voiceseek-eks-complete-runbook.md`
-* **Topic Q&A Knowledge Base (`/mnt/D/coding-practice/platform-engineer/cloud-service/QnA/aws/`):**
-  * `vpc-and-subnets-qna.md` (`Q1`–`Q12`: VPC vs Subnet CIDRs & rules, Why 3 Public Subnets, How to check region AZs, Whether more than 9 subnets are needed, Full 9-subnet mental model & traffic flow, Intuitive `/16`/`/19`/`/20`/`/21` math, How Attach IGW works, How NAT Gateway works, Manual vs Auto Elastic IPs, How Route Tables & LPM work, How Interface Endpoints work, Purpose of the 6 exact Interface Endpoints)
-  * `s3-object-storage-qna.md` (`Q1`–`Q2`: What Amazon S3 is, Object vs Block/EBS vs EFS; What an S3 Bucket is, why 3 separate buckets, ACLs disabled, Block Public Access, Versioning, SSE-KMS + Bucket Key, Lifecycle rules & Multipart cleanup, Server Access Logging, Pre-Signed URLs)
-  * `security-groups-and-network-acls-qna.md` (`Q1`–`Q2`: What a Security Group is, stateful ENI-level mechanics, all 7 VoiceSeek chained SGs; What a Network ACL is, stateless rule evaluation, all Data NACL Inbound/Outbound rules & subnet associations, and real-world production uses)
-  * `waf-and-edge-security-qna.md` (`Q1`: What AWS WAFv2 is, L7 vs L3/L4 mechanics, every choice & rule in `voiceseek-prod-waf`, `/webhooks/` rate-limit exclusion, and real-world production rollout & origin-locking patterns)
-  * `iam-kms-and-secrets-qna.md` (`Q1`–`Q3`: What AWS KMS is, Envelope Encryption, every setting & Key Material/Rotation in `alias/voiceseek-prod-kms`; What AWS IAM is, Roles/Instance Profiles/STS/IMDSv2, all 3 VoiceSeek least-privilege roles & inline policies; What SSM Parameter Store is, all 4 parameters, `Standard` vs `Advanced` upsell trap & Secrets Manager comparison)
-  * `rds-and-rds-proxy-qna.md` (`Q1`: What Amazon RDS is, under-the-hood EC2+EBS+ENI+DNS mechanics, all `voiceseek-prod-db` configured fields including Free Plan limits vs Multi-AZ/PITR production, RDS Proxy & fallback explanation)
-  * `elasticache-valkey-and-redis-qna.md` (`Q1`–`Q2`: Valkey vs Redis OSS compatibility with `ioredis`/`bullmq`/`go-redis` & `Cluster mode disabled`; What Amazon ElastiCache is, RAM vs SSD prep-counter analogy, every `voiceseek-prod-redis` setting, and real-world BullMQ/Socket.IO/Go Dialer production use)
-  * `ec2-deployment-and-ci-cd-architecture-qna.md` (`Q1`–`Q4`: Where `deploy/` lives in startup monorepos vs platform teams; Real-world alternatives to GitHub Actions runners; `AWS CodePipeline + CodeBuild` vs `Jenkins`; Full `deploy/ec2/` file-by-file breakdown & why 3 separate app bundles exist)
+* **Topic Q&A Knowledge Base (`/mnt/D/coding-practice/platform-engineer/cloud-service/QnA/aws/` — 19 Topic Files):**
+  * `vpc-and-subnets-qna.md` (`Q1`–`Q12`), `s3-object-storage-qna.md` (`Q1`–`Q2`), `security-groups-and-network-acls-qna.md` (`Q1`–`Q2`), `waf-and-edge-security-qna.md` (`Q1`), `iam-kms-and-secrets-qna.md` (`Q1`–`Q3`), `secrets-manager-qna.md` (`Q1`), `rds-and-rds-proxy-qna.md` (`Q1`), `elasticache-valkey-and-redis-qna.md` (`Q1`–`Q2`), `golden-ami-packer-and-graviton-qna.md` (`Q1`), `ssm-session-manager-zero-ssh-qna.md` (`Q1`), `ec2-deployment-and-ci-cd-architecture-qna.md` (`Q1`–`Q4`), `codepipeline-codebuild-and-codeconnections-qna.md` (`Q1`), `observability-logging-and-nginx-qna.md` (`Q1`), `acm-ssl-certificates-qna.md` (`Q1`), `application-load-balancer-qna.md` (`Q1`), `target-groups-and-health-checks-qna.md` (`Q1`), `launch-templates-and-auto-scaling-qna.md` (`Q1`), `parameter-store-service-discovery-and-tmpfs-qna.md` (`Q1`), `dns-cutover-and-production-troubleshooting-qna.md` (`Q1`)
 * **Current Position in EC2 Track:**
   * **Step:** `Step 6: Native Runtime Execution (systemd, tmpfs Secrets, CloudWatch & Nginx)` (`ec2/step-06-native-runtime/`)
   * **Created Resources:**
