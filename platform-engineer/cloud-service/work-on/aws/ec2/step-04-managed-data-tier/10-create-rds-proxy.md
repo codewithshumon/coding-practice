@@ -31,7 +31,7 @@ Place a managed **Amazon RDS Proxy** (`voiceseek-prod-rds-proxy`) in front of `v
 
 | Field Name | Exact Value to Enter / Select | Why We Use This Value & Important Notes |
 |---|---|---|
-| **Target group** *(Database)* | Select **`voiceseek-prod-db`** | Targets your primary RDS PostgreSQL instance (`voiceseek-prod-db.cza4oywc87wm.us-east-2.rds.amazonaws.com`). |
+| **Target group** *(Database)* | Select **`voiceseek-prod-db`** | Targets your primary RDS PostgreSQL instance (`voiceseek-prod-db.cza4eywc87wm.us-east-2.rds.amazonaws.com`). |
 | **Connection pool maximum connections** | `100`% *(default)* | Allows RDS Proxy to multiplex thousands of app connections onto up to 100% of `voiceseek-prod-db`'s underlying `max_connections`. *(Note: On `db.t4g.micro` with ~87 DB connections, pooling prevents connection exhaustion during traffic spikes.)* |
 | **Session pinning filters** | *(Leave default / unchecked)* | Default avoids unnecessary session pinning unless custom session-level SQL variables are used. |
 
@@ -76,6 +76,6 @@ Click **`Create proxy`**!
 * **Clean Architecture Fallback (Already Active!):** Look back at Step 2 (`voiceseek-db-sg` — `sg-0b9cabe5954c8ba2b`) and `voiceseek-prod-data-nacl` (`acl-022d71b3c353823e8`):
   1. `voiceseek-db-sg` **already permits** inbound `PostgreSQL (5432)` directly from **`voiceseek-backend-sg`** (`sg-059f3405bc4294f68`) and **`voiceseek-dialer-sg`** (`sg-02ae6cbef7145be1c`).
   2. `voiceseek-prod-data-nacl` Rules `100` & `110` **already permit** `5432` from Private App CIDRs (`10.0.64.0/18`, `10.0.128.0/19`).
-  3. So **NestJS Backend** & **Go Dialer** will connect over TLS directly to `voiceseek-prod-db.cza4oywc87wm.us-east-2.rds.amazonaws.com:5432` with explicit app-level connection pool caps (`?connection_limit=10` in Prisma & `MaxConns=10` in Go `pgxpool` so `db.t4g.micro`'s ~87 connections are safely respected).
+  3. So **NestJS Backend** & **Go Dialer** will connect over TLS directly to `voiceseek-prod-db.cza4eywc87wm.us-east-2.rds.amazonaws.com:5432` with explicit app-level connection pool caps (`?connection_limit=10` in Prisma & `MaxConns=10` in Go `pgxpool` so `db.t4g.micro`'s ~87 connections are safely respected).
 * **Immediate Next Step (`4.6`):** Deploy **Amazon ElastiCache (Valkey / Redis)** in [11-create-elasticache-valkey.md](./11-create-elasticache-valkey.md)!
 

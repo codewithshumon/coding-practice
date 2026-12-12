@@ -39,6 +39,6 @@ EC2 Instance Boots from Golden AMI (ami-096aab03fcd2eeab9)
    - Check that **`70N0Qry` (`ami-0cea334dca6c730db`)** is deregistered and **only `ami-096aab03fcd2eeab9`** (`voiceseek-prod-base-v1-1796843065`) remains.
 2. **Grab Your Live ElastiCache Valkey Endpoint (`Alt+S` → `ElastiCache` → `Valkey caches`):**
    - Click **`voiceseek-prod-redis`** (it should now say **`Available`**!).
-   - Copy its **Primary endpoint** (`*.use2.cache.amazonaws.com:6379` — we already have your RDS endpoint: `voiceseek-prod-db.cza4oywc87wm.us-east-2.rds.amazonaws.com:5432`).
+   - Copy its **Primary endpoint** (`*.use2.cache.amazonaws.com:6379` — we already have your RDS endpoint: `voiceseek-prod-db.cza4eywc87wm.us-east-2.rds.amazonaws.com:5432`).
 
 Send a screenshot of **`voiceseek-prod-redis` details** (showing its Primary endpoint & `Available` status) — next (**Mini-Step `6.2`**) we build the production `deploy/ec2/` scripts (`systemd` units, `fetch-secrets.sh`, `nginx`, CloudWatch config), compile the ARM64 artifacts, and upload the release bundle to `s3://voiceseek-prod-deploy-artifacts-043699392309`!
