@@ -43,7 +43,7 @@ description: Project-level rules and persistent memory for AWS EC2, EKS, and Far
         - `#### 3. Explaining Everything We Configured`
         - `#### 4. How It Is Used in Real-World Production`
      3. **`### Common Gotchas & Interview Takeaways`**
-   - After writing the approved Q&A file(s), link to them in chat and update `GEMINI.md` + this file's index.
+   - After writing the approved Q&A file(s), link to them in chat and update `/mnt/D/coding-practice/GEMINI.md` + this file's index.
 
 ---
 
