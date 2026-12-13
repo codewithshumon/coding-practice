@@ -15,8 +15,9 @@
 | **T1** | `versions.tf`, `providers.tf`, `variables.tf`, `terraform.tfvars.example`, `.gitignore` | Provider pinning, FinOps `default_tags`, S3 remote state template, typed variables | [01-providers-backend-and-variables.md](./01-providers-backend-and-variables.md) |
 | **T2** | `vpc.tf` | 3-Tier VPC (`10.0.0.0/16`), 9 Subnets, IGW, NAT GW, 3 Route Tables, S3 + 6 Interface Endpoints, Flow Logs | [02-vpc-subnets-nat-and-endpoints.md](./02-vpc-subnets-nat-and-endpoints.md) |
 | **T3** | `security-waf.tf` | 8 Chained Security Groups, Isolated Data NACL, AWS WAFv2 (`/webhooks/` rate-limit exclusion) | [03-security-groups-and-waf.md](./03-security-groups-and-waf.md) |
-| **T4** | `iam-kms-secrets.tf` *(Next)* | KMS CMK + `AWSServiceRoleForAutoScaling` key policy, 3 Least-Privilege EC2 Roles, Secrets Manager, SSM Params | *Pending `T4`* |
-| **T5** | `storage-data.tf` | 3 KMS S3 Buckets, RDS PostgreSQL 16 + Subnet Group, ElastiCache Valkey 9.1.0 | *Pending `T5`* |
+| **T3b** | *(CLI Check `T1`–`T3`)* | Run `terraform fmt -check`, `terraform init`, `terraform validate` (`$0.00`, local verification) | [03b-run-fmt-init-and-validate.md](./03b-run-fmt-init-and-validate.md) |
+| **T4** | `iam-kms-secrets.tf` | KMS CMK + `AWSServiceRoleForAutoScaling` key policy, 3 Least-Privilege EC2 Roles, Secrets Manager, SSM Params | [04-iam-kms-and-secrets.md](./04-iam-kms-and-secrets.md) |
+| **T5** | `storage-data.tf` *(Next)* | 3 KMS S3 Buckets, RDS PostgreSQL 16 + Subnet Group, ElastiCache Valkey 9.1.0 | *Pending `T5`* |
 | **T6** | `alb-asg.tf` | 3 Target Groups, Public + Internal ALBs, ACM HTTPS:443 + Path Routing, 3 Launch Templates & ASGs | *Pending `T6`* |
 | **T7** | `ci-cd-budget.tf`, `outputs.tf` | CodeConnections, CodeBuild (`build` + `deploy`), CodePipeline V2, SNS + AWS Monthly Budget, Outputs | *Pending `T7`* |
 
@@ -41,4 +42,11 @@
 * **8 Security Groups (`for_each`):** `alb`, `frontend`, `backend`, `internal_alb`, `dialer`, `rds_proxy`, `db`, and `vpce`, using standalone `aws_vpc_security_group_ingress_rule` / `egress_rule` resources and zero SSH port `22`.
 * **Isolated Data NACL (`aws_network_acl.data`):** 14 stateless rules (`8` inbound, `6` outbound) explicitly opening ephemeral return traffic (`1024-65535`) to both `10.0.64.0/18` (`2a+2b`) and `10.0.128.0/19` (`2c`), blocking public subnets and internet (`* DENY`).
 * **Regional WAFv2 (`aws_wafv2_web_acl.alb`):** 4 AWS Managed Rule Groups + custom `1,500 req / 5 min` rate-based rule using `not_statement` on `/webhooks/` so Twilio/Telnyx/Stripe callbacks are never rate-limited.
+
+---
+
+## Step T4: KMS CMK, EC2 IAM Roles, Secrets Manager & SSM (`iam-kms-secrets.tf`)
+* **KMS CMK (`aws_kms_key.main`):** `alias/voiceseek-prod-kms` with annual rotation (`365d`) and explicit `AWSServiceRoleForAutoScaling` key permissions + `kms:CreateGrant` (`kms:GrantIsForAWSResource = true`).
+* **3 Least-Privilege EC2 Roles & Instance Profiles (`for_each`):** `frontend` (no Secrets Manager, `frontend/*` only), `backend` (all `voiceseek/prod/*` secrets + full Media S3), `dialer` (`db` + `telephony` secrets only, no `jwt` or `DeleteObject`), all sharing `AmazonSSMManagedInstanceCore` + `CloudWatchAgentServerPolicy` and `kms:ViaService`.
+* **Secrets & Config:** Creates KMS-encrypted `voiceseek/prod/jwt` and `voiceseek/prod/telephony` containers (no secret strings in Git/state!) + 4 `$0.00` Standard SSM parameters.
 
