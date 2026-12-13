@@ -4,22 +4,21 @@
 **Step-by-Step Guides & Terraform Mirror Directory:** `/mnt/D/coding-practice/platform-engineer/cloud-service/work-on/aws/ec2/infra/`  
 **Region:** `us-east-2` (Ohio) | **Cost of Local Code + `terraform validate`:** `$0.00`
 
-> **How to Use This File:** This single master file combines all Terraform steps (`T1`–`T7`) in one place for fast review and interview prep, while each numbered file (`01-...md` through `07-...md`) breaks down every field one mini-step at a time. All `.tf` files are kept synced in **both** directories above.
+> **How to Use This File:** This single master file combines all Terraform steps (`T1`–`T7`) in one place for fast review and interview prep, while each step folder (`step-01-*` through `step-07-*`) breaks down every resource and command one mini-step at a time. All `.tf` and `.md` files are kept synced in **both** directories above.
 
 ---
 
 ## Architecture Map (`infra/*.tf`)
 
-| Step | `.tf` File | AWS Services Provisioned | Step Guide |
+| Step | `.tf` File | AWS Services Provisioned | Step Folder |
 |---|---|---|---|
-| **T1** | `versions.tf`, `providers.tf`, `variables.tf`, `terraform.tfvars.example`, `.gitignore` | Provider pinning, FinOps `default_tags`, S3 remote state template, typed variables | [01-providers-backend-and-variables.md](./01-providers-backend-and-variables.md) |
-| **T2** | `vpc.tf` | 3-Tier VPC (`10.0.0.0/16`), 9 Subnets, IGW, NAT GW, 3 Route Tables, S3 + 6 Interface Endpoints, Flow Logs | [02-vpc-subnets-nat-and-endpoints.md](./02-vpc-subnets-nat-and-endpoints.md) |
-| **T3** | `security-waf.tf` | 8 Chained Security Groups, Isolated Data NACL, AWS WAFv2 (`/webhooks/` rate-limit exclusion) | [03-security-groups-and-waf.md](./03-security-groups-and-waf.md) |
-| **T3b** | *(CLI Check `T1`–`T3`)* | Run `terraform fmt -check`, `terraform init`, `terraform validate` (`$0.00`, local verification) | [03b-run-fmt-init-and-validate.md](./03b-run-fmt-init-and-validate.md) |
-| **T4** | `iam-kms-secrets.tf` | KMS CMK + `AWSServiceRoleForAutoScaling` key policy, 3 Least-Privilege EC2 Roles, Secrets Manager, SSM Params | [04-iam-kms-and-secrets.md](./04-iam-kms-and-secrets.md) |
-| **T5** | `storage-data.tf` | 2 KMS S3 Buckets (`media`, `deploy_artifacts`), RDS PostgreSQL 16 + `voiceseek/prod/db`, ElastiCache Valkey 8.0 | [05-s3-rds-and-elasticache.md](./05-s3-rds-and-elasticache.md) |
-| **T6** | `alb-asg.tf` | 3 Target Groups, Public + Internal ALBs, ACM HTTPS:443 + Path Routing, 3 Launch Templates & ASGs | [06-alb-launch-templates-and-asg.md](./06-alb-launch-templates-and-asg.md) |
-| **T7** | `ci-cd-budget.tf`, `outputs.tf` | CodeConnections, CodeBuild (`build` + `deploy`), CodePipeline V2, SNS + AWS Monthly Budget, Outputs | [07-ci-cd-budget-and-outputs.md](./07-ci-cd-budget-and-outputs.md) |
+| **T1** | `versions.tf`, `providers.tf`, `variables.tf`, `terraform.tfvars.example`, `.gitignore` | Provider pinning, FinOps `default_tags`, S3 remote state template, typed variables | [`step-01-scaffold-providers-and-variables/`](./step-01-scaffold-providers-and-variables/) |
+| **T2** | `vpc.tf` | 3-Tier VPC (`10.0.0.0/16`), 9 Subnets, IGW, NAT GW, 3 Route Tables, S3 + 6 Interface Endpoints, Flow Logs | [`step-02-vpc-and-endpoints/`](./step-02-vpc-and-endpoints/) |
+| **T3** | `security-waf.tf` + CLI Check | 8 Chained Security Groups, Isolated Data NACL, AWS WAFv2 (`/webhooks/` exclusion), `fmt`/`init`/`validate` | [`step-03-security-waf-and-cli-check/`](./step-03-security-waf-and-cli-check/) |
+| **T4** | `iam-kms-secrets.tf` | KMS CMK + `AWSServiceRoleForAutoScaling` key policy, 3 Least-Privilege EC2 Roles, Secrets Manager, SSM Params | [`step-04-iam-kms-and-secrets/`](./step-04-iam-kms-and-secrets/) |
+| **T5** | `storage-data.tf` | 2 KMS S3 Buckets (`media`, `deploy_artifacts`), RDS PostgreSQL 16 + `voiceseek/prod/db`, ElastiCache Valkey 8.0 + `/redis-url` | [`step-05-storage-and-managed-data/`](./step-05-storage-and-managed-data/) |
+| **T6** | `alb-asg.tf` | 3 Target Groups, Public + Internal ALBs, ACM HTTPS:443 + Path Routing, 3 Launch Templates & ASGs | [`step-06-alb-launch-templates-and-asg/`](./step-06-alb-launch-templates-and-asg/) |
+| **T7** | `ci-cd-budget.tf`, `outputs.tf` | CodeConnections, CodeBuild (`build` + `deploy`), CodePipeline V2, SNS + AWS Monthly Budget, Outputs | [`step-07-cicd-budget-and-outputs/`](./step-07-cicd-budget-and-outputs/) |
 
 ---
 

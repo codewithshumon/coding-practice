@@ -1,6 +1,6 @@
 # VoiceSeek EC2 Stack — How to Use This Terraform Blueprint
 
-This directory contains the complete Terraform Infrastructure-as-Code (`IaC`) blueprint mirroring the VoiceSeek `us-east-2` production EC2 architecture (`T1`–`T7`), along with mini-step study guides in [`./instructions/`](./instructions/) (`01-...md` through `07-...md`) and the combined master reference ([`voiceseek-ec2-complete-terraform-guide.md`](./instructions/voiceseek-ec2-complete-terraform-guide.md)).
+This directory contains the complete Terraform Infrastructure-as-Code (`IaC`) blueprint mirroring the VoiceSeek `us-east-2` production EC2 architecture (`T1`–`T7`), step-by-step code guides in [`./instructions/README.md`](./instructions/README.md), the combined master reference ([`voiceseek-ec2-complete-terraform-guide.md`](./instructions/voiceseek-ec2-complete-terraform-guide.md)), and the live deployment walkthrough in [`./push-aws/README.md`](./push-aws/README.md).
 
 > **Cost Note:** Editing files, running `terraform fmt`, `terraform init`, and `terraform validate` cost **`$0.00`** (no AWS resources are created until you run `terraform apply`).
 
