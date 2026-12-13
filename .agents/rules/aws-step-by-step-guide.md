@@ -53,12 +53,12 @@ description: Project-level rules and persistent memory for AWS EC2, EKS, and Far
 * **AWS Environment:** Region `us-east-2` (Ohio), Account ID `043699392309`, Target Domain `voiceseek.shumon.site`.
 * **Learning Tracks & Order:**
   1. **ECS Fargate (`COMPLETED`):** `/mnt/D/coding-practice/platform-engineer/cloud-service/work-on/aws/fargate/voiceseek-complete-aws-devops-runbook.md`
-  2. **Traditional EC2 Without Docker (`CURRENT — Active`):** `/mnt/D/coding-practice/platform-engineer/cloud-service/work-on/aws/ec2/voiceseek-ec2-complete-runbook.md`
-  3. **Amazon EKS (`NEXT`):** `/mnt/D/coding-practice/platform-engineer/cloud-service/work-on/aws/eks/voiceseek-eks-complete-runbook.md`
-* **Topic Q&A Knowledge Base (`/mnt/D/coding-practice/platform-engineer/cloud-service/QnA/aws/` — 21 Topic Files):**
-  * `vpc-and-subnets-qna.md` (`Q1`–`Q12`), `s3-object-storage-qna.md` (`Q1`–`Q2`), `security-groups-and-network-acls-qna.md` (`Q1`–`Q2`), `waf-and-edge-security-qna.md` (`Q1`), `iam-kms-and-secrets-qna.md` (`Q1`–`Q3`), `secrets-manager-qna.md` (`Q1`), `rds-and-rds-proxy-qna.md` (`Q1`), `elasticache-valkey-and-redis-qna.md` (`Q1`–`Q2`), `golden-ami-packer-and-graviton-qna.md` (`Q1`), `ssm-session-manager-zero-ssh-qna.md` (`Q1`), `ec2-deployment-and-ci-cd-architecture-qna.md` (`Q1`–`Q4`), `codepipeline-codebuild-and-codeconnections-qna.md` (`Q1`), `asg-instance-refresh-and-zero-downtime-deploy-qna.md` (`Q1`), `observability-logging-and-nginx-qna.md` (`Q1`), `cloudwatch-log-debugging-and-db-seeding-qna.md` (`Q1`), `acm-ssl-certificates-qna.md` (`Q1`), `application-load-balancer-qna.md` (`Q1`), `target-groups-and-health-checks-qna.md` (`Q1`), `launch-templates-and-auto-scaling-qna.md` (`Q1`), `parameter-store-service-discovery-and-tmpfs-qna.md` (`Q1`), `dns-cutover-and-production-troubleshooting-qna.md` (`Q1`)
-* **Current Position in EC2 Track:**
-  * **Step:** `Step 6: Native Runtime Execution (systemd, tmpfs Secrets, CloudWatch & Nginx)` (`ec2/step-06-native-runtime/`)
+  2. **Traditional EC2 Without Docker (`COMPLETED — Torn Down Cleanly`):** `/mnt/D/coding-practice/platform-engineer/cloud-service/work-on/aws/ec2/voiceseek-ec2-complete-runbook.md`
+  3. **Amazon EKS (`NEXT — Ready to Start`):** `/mnt/D/coding-practice/platform-engineer/cloud-service/work-on/aws/eks/voiceseek-eks-complete-runbook.md`
+* **Topic Q&A Knowledge Base (`/mnt/D/coding-practice/platform-engineer/cloud-service/QnA/aws/` — 22 Topic Files):**
+  * `vpc-and-subnets-qna.md` (`Q1`–`Q12`), `s3-object-storage-qna.md` (`Q1`–`Q2`), `security-groups-and-network-acls-qna.md` (`Q1`–`Q2`), `waf-and-edge-security-qna.md` (`Q1`), `iam-kms-and-secrets-qna.md` (`Q1`–`Q3`), `secrets-manager-qna.md` (`Q1`), `rds-and-rds-proxy-qna.md` (`Q1`), `elasticache-valkey-and-redis-qna.md` (`Q1`–`Q2`), `golden-ami-packer-and-graviton-qna.md` (`Q1`), `ssm-session-manager-zero-ssh-qna.md` (`Q1`), `ec2-deployment-and-ci-cd-architecture-qna.md` (`Q1`–`Q4`), `codepipeline-codebuild-and-codeconnections-qna.md` (`Q1`), `asg-instance-refresh-and-zero-downtime-deploy-qna.md` (`Q1`), `observability-logging-and-nginx-qna.md` (`Q1`), `cloudwatch-log-debugging-and-db-seeding-qna.md` (`Q1`), `acm-ssl-certificates-qna.md` (`Q1`), `application-load-balancer-qna.md` (`Q1`), `target-groups-and-health-checks-qna.md` (`Q1`), `launch-templates-and-auto-scaling-qna.md` (`Q1`), `parameter-store-service-discovery-and-tmpfs-qna.md` (`Q1`), `dns-cutover-and-production-troubleshooting-qna.md` (`Q1`), `aws-budgets-and-sns-billing-alerts-qna.md` (`Q1`)
+* **EC2 Track Summary (`Steps 1–10 COMPLETED`):**
+  * **Status:** Built live end-to-end (`https://voiceseek.shumon.site` + `/health`) and cleanly torn down (`VPC`, `Endpoints`, `NAT`, `EIP`, `ALBs`, `ASGs`, `WAF`, `RDS`, `ElastiCache`, `AMI/Snapshots`, `S3`, `Secrets Manager` deleted; `KMS` pending 7-day deletion `$0.00/mo`).
   * **Created Resources:**
     * `voiceseek-prod-vpc` (`vpc-0fcfda76ad0940eec`, `10.0.0.0/16`, DNS resolution & hostnames `Enabled`)
     * Public Subnets: `voiceseek-prod-public-2a` (`subnet-0a47e53997ce3affb`), `2b` (`subnet-091b511eed594bce3`), `2c` (`subnet-02ec9397a112d427e`)
@@ -130,4 +130,9 @@ description: Project-level rules and persistent memory for AWS EC2, EKS, and Far
     * **Step 6 (`COMPLETED`):** `ec2/step-06-native-runtime/` (`01-runtime-architecture-and-tmpfs-secrets.md` through `06-create-codepipeline.md`; all 3 ARM64 bundles verified in `s3://voiceseek-prod-deploy-artifacts-043699392309`)
     * **Step 7 (`COMPLETED`):** `ec2/step-07-alb-launch-templates-asg/` (`01-create-frontend-target-group.md` through `12-create-frontend-asg.md`)
     * **Step 8 (`COMPLETED`):** `ec2/step-08-dns-verification/` (`01-update-cname-and-verify.md`; Namecheap CNAME `voiceseek.shumon.site` → `voiceseek-prod-alb-19195851.us-east-2.elb.amazonaws.com`, `HTTP/2 200` verified live on `/` and `/health` with `db/redis/dialer` connected, `HTTP:80 → 301 HTTPS:443`)
-  * **Pending Action:** Verify `https://voiceseek.shumon.site` in the browser, then proceed to **Step 9 (Pipeline Auto-Deploy / Observability Check)** or **Step 10 (Cost-Control Scale-Down / Teardown Checklist when done)**.
+    * **Step 9 (`COMPLETED`):** `ec2/step-09-ci-cd-auto-deploy/` (`01-add-asg-refresh-iam-policy.md` through `03-add-deploy-stage-to-codepipeline.md`; `voiceseek-prod-deploy`, `deploy/ec2/buildspec-deploy.yml`, Stage 3 wired; CloudWatch log groups verified live)
+    * **Step 10 (`COMPLETED`):** `ec2/step-10-cost-control-teardown/` (`01-teardown-checklist.md`; all metered EC2-track resources torn down cleanly, KMS key `Pending deletion` at `$0.00/mo`)
+  * **Pending Action (3 Next Items Chosen by User):**
+    1. **Free AWS Billing Budget Alert (`$0.00`)**
+    2. **Terraform IaC Blueprint (`infra/`, `$0.00` local code)**
+    3. **Start Track 3: Amazon EKS (`eks/`)** *(includes CloudWatch Alarms & Ingress/CDN)*
