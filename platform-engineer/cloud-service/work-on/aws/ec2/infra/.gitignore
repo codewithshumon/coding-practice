@@ -1,0 +1,19 @@
+# Local .terraform plugin cache & providers (commit .terraform.lock.hcl instead)
+.terraform/
+
+# Terraform state files (NEVER commit plaintext state — contains secrets!)
+*.tfstate
+*.tfstate.*
+
+# Local variable overrides (commit terraform.tfvars.example instead)
+*.tfvars
+*.tfvars.json
+!terraform.tfvars.example
+
+# Crash & override files
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json

@@ -2,7 +2,9 @@
 
 **Track:** Traditional EC2 Without Docker — Terraform IaC Blueprint (`ec2/infra/`)  
 **Mini-Step:** `T1` of `T7`  
-**Code Location:** `/mnt/D/acoscale-company/voiceseek/infra/` (`versions.tf`, `providers.tf`, `variables.tf`, `terraform.tfvars.example`, `.gitignore`)  
+**Code Locations (Kept in Sync):**
+- `/mnt/D/acoscale-company/voiceseek/infra/`
+- `/mnt/D/coding-practice/platform-engineer/cloud-service/work-on/aws/ec2/infra/`  
 **Next:** `02-vpc-subnets-nat-and-endpoints.md` (`vpc.tf`)
 
 ---
@@ -11,11 +13,11 @@
 
 | File | Purpose | Key Production Practice |
 |---|---|---|
-| [`.gitignore`](/mnt/D/acoscale-company/voiceseek/infra/.gitignore) | Blocks `.terraform/`, `*.tfstate*`, `*.tfvars` | State files contain plaintext DB passwords & secrets — **never** commit state or real `.tfvars` to Git! Commit `.terraform.lock.hcl` & `terraform.tfvars.example`. |
-| [`versions.tf`](/mnt/D/acoscale-company/voiceseek/infra/versions.tf) | Pins Terraform `>= 1.9.0`, `hashicorp/aws ~> 5.80`, remote S3 backend template | `~> 5.80` lets `5.x` patch/minor updates work without breaking `6.0` changes. Commented `backend "s3"` shows native `use_lockfile = true` state locking. |
-| [`providers.tf`](/mnt/D/acoscale-company/voiceseek/infra/providers.tf) | Configures `aws` (`us-east-2`) + `default_tags` + `us_east_1` alias | **`default_tags`** automatically injects `Project`, `Environment`, `ManagedBy=terraform` onto every AWS resource — zero forgotten FinOps tags! |
-| [`variables.tf`](/mnt/D/acoscale-company/voiceseek/infra/variables.tf) | Typed input variables (`string`, `sensitive = true`) | Marking `db_password` as **`sensitive = true`** hides its value from `terraform plan` / `apply` terminal logs. |
-| [`terraform.tfvars.example`](/mnt/D/acoscale-company/voiceseek/infra/terraform.tfvars.example) | Non-secret example values | Secrets like `db_password` are injected at runtime via **`export TF_VAR_db_password=...`**. |
+| [`.gitignore`](/mnt/D/coding-practice/platform-engineer/cloud-service/work-on/aws/ec2/infra/.gitignore) | Blocks `.terraform/`, `*.tfstate*`, `*.tfvars` | State files contain plaintext DB passwords & secrets — **never** commit state or real `.tfvars` to Git! Commit `.terraform.lock.hcl` & `terraform.tfvars.example`. |
+| [`versions.tf`](/mnt/D/coding-practice/platform-engineer/cloud-service/work-on/aws/ec2/infra/versions.tf) | Pins Terraform `>= 1.9.0`, `hashicorp/aws ~> 5.80`, remote S3 backend template | `~> 5.80` lets `5.x` patch/minor updates work without breaking `6.0` changes. Commented `backend "s3"` shows native `use_lockfile = true` state locking. |
+| [`providers.tf`](/mnt/D/coding-practice/platform-engineer/cloud-service/work-on/aws/ec2/infra/providers.tf) | Configures `aws` (`us-east-2`) + `default_tags` + `us_east_1` alias | **`default_tags`** automatically injects `Project`, `Environment`, `ManagedBy=terraform` onto every AWS resource — zero forgotten FinOps tags! |
+| [`variables.tf`](/mnt/D/coding-practice/platform-engineer/cloud-service/work-on/aws/ec2/infra/variables.tf) | Typed input variables (`string`, `sensitive = true`) | Marking `db_password` as **`sensitive = true`** hides its value from `terraform plan` / `apply` terminal logs. |
+| [`terraform.tfvars.example`](/mnt/D/coding-practice/platform-engineer/cloud-service/work-on/aws/ec2/infra/terraform.tfvars.example) | Non-secret example values | Secrets like `db_password` are injected at runtime via **`export TF_VAR_db_password=...`**. |
 
 ---
 

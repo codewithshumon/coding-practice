@@ -1,14 +1,14 @@
 # VoiceSeek Complete Terraform IaC Blueprint (Master Reference — All Steps `T1`–`T7`)
 
 **Code Repository Directory:** `/mnt/D/acoscale-company/voiceseek/infra/`  
-**Step-by-Step Guides Directory:** `/mnt/D/coding-practice/platform-engineer/cloud-service/work-on/aws/ec2/infra/`  
+**Step-by-Step Guides & Terraform Mirror Directory:** `/mnt/D/coding-practice/platform-engineer/cloud-service/work-on/aws/ec2/infra/`  
 **Region:** `us-east-2` (Ohio) | **Cost of Local Code + `terraform validate`:** `$0.00`
 
-> **How to Use This File:** This single master file combines all Terraform steps (`T1`–`T7`) in one place for fast review and interview prep, while each numbered file (`01-...md` through `07-...md`) breaks down every field one mini-step at a time.
+> **How to Use This File:** This single master file combines all Terraform steps (`T1`–`T7`) in one place for fast review and interview prep, while each numbered file (`01-...md` through `07-...md`) breaks down every field one mini-step at a time. All `.tf` files are kept synced in **both** directories above.
 
 ---
 
-## Architecture Map (`voiceseek/infra/*.tf`)
+## Architecture Map (`infra/*.tf`)
 
 | Step | `.tf` File | AWS Services Provisioned | Step Guide |
 |---|---|---|---|

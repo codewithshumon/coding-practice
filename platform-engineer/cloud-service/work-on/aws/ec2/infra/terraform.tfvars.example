@@ -1,0 +1,15 @@
+# Copy to terraform.tfvars (gitignored) before running terraform plan/apply.
+# Pass db_password via environment variable instead of putting secrets in a file:
+#   export TF_VAR_db_password="YourStrongPasswordHere"
+
+aws_region               = "us-east-2"
+project_name             = "voiceseek"
+environment              = "prod"
+vpc_cidr                 = "10.0.0.0/16"
+domain_name              = "voiceseek.shumon.site"
+acm_certificate_arn      = "arn:aws:acm:us-east-2:043699392309:certificate/e6fc8712-45f4-45dc-8948-db01464c5246"
+golden_ami_id            = "ami-096aab03fcd2eeab9"
+github_repo              = "acoscale/voiceseek"
+github_connection_arn    = "arn:aws:codeconnections:us-east-2:043699392309:connection/c59a3675-249b-4e79-9e25-d07c1c5dbbbe"
+alert_email              = "work.shumonkhan@gmail.com"
+monthly_budget_limit_usd = "10.00"
