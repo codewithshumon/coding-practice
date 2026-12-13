@@ -14,8 +14,8 @@
 |---|---|---|---|
 | **T1** | `versions.tf`, `providers.tf`, `variables.tf`, `terraform.tfvars.example`, `.gitignore` | Provider pinning, FinOps `default_tags`, S3 remote state template, typed variables | [01-providers-backend-and-variables.md](./01-providers-backend-and-variables.md) |
 | **T2** | `vpc.tf` | 3-Tier VPC (`10.0.0.0/16`), 9 Subnets, IGW, NAT GW, 3 Route Tables, S3 + 6 Interface Endpoints, Flow Logs | [02-vpc-subnets-nat-and-endpoints.md](./02-vpc-subnets-nat-and-endpoints.md) |
-| **T3** | `security-waf.tf` *(Next)* | 7 Chained Security Groups, Isolated Data NACL, AWS WAFv2 (`/webhooks/` rate-limit exclusion) | *Pending `T3`* |
-| **T4** | `iam-kms-secrets.tf` | KMS CMK + `AWSServiceRoleForAutoScaling` key policy, 3 Least-Privilege EC2 Roles, Secrets Manager, SSM Params | *Pending `T4`* |
+| **T3** | `security-waf.tf` | 8 Chained Security Groups, Isolated Data NACL, AWS WAFv2 (`/webhooks/` rate-limit exclusion) | [03-security-groups-and-waf.md](./03-security-groups-and-waf.md) |
+| **T4** | `iam-kms-secrets.tf` *(Next)* | KMS CMK + `AWSServiceRoleForAutoScaling` key policy, 3 Least-Privilege EC2 Roles, Secrets Manager, SSM Params | *Pending `T4`* |
 | **T5** | `storage-data.tf` | 3 KMS S3 Buckets, RDS PostgreSQL 16 + Subnet Group, ElastiCache Valkey 9.1.0 | *Pending `T5`* |
 | **T6** | `alb-asg.tf` | 3 Target Groups, Public + Internal ALBs, ACM HTTPS:443 + Path Routing, 3 Launch Templates & ASGs | *Pending `T6`* |
 | **T7** | `ci-cd-budget.tf`, `outputs.tf` | CodeConnections, CodeBuild (`build` + `deploy`), CodePipeline V2, SNS + AWS Monthly Budget, Outputs | *Pending `T7`* |
@@ -34,4 +34,11 @@
 * **9 Subnets (`for_each`):** 3 Public (`/20`), 3 Private App (`/19`), and 3 Isolated Data (`/21`) across AZs `2a`/`2b`/`2c`.
 * **Routing & NAT:** 1 IGW + 1 NAT Gateway (`2a`) + 3 explicit Route Tables (`public → IGW`, `private_app → NAT`, `data → local only`).
 * **VPC Endpoints & Flow Logs:** `$0` S3 Gateway Endpoint + 6 PrivateLink Interface Endpoints (`secretsmanager`, `ssm`, `ssmmessages`, `ec2messages`, `logs`, `monitoring`) + SSE-S3 Parquet hourly VPC Flow Logs (30-day lifecycle expiry).
+
+---
+
+## Step T3: Chained Security Groups, Data NACL & AWS WAFv2 (`security-waf.tf`)
+* **8 Security Groups (`for_each`):** `alb`, `frontend`, `backend`, `internal_alb`, `dialer`, `rds_proxy`, `db`, and `vpce`, using standalone `aws_vpc_security_group_ingress_rule` / `egress_rule` resources and zero SSH port `22`.
+* **Isolated Data NACL (`aws_network_acl.data`):** 14 stateless rules (`8` inbound, `6` outbound) explicitly opening ephemeral return traffic (`1024-65535`) to both `10.0.64.0/18` (`2a+2b`) and `10.0.128.0/19` (`2c`), blocking public subnets and internet (`* DENY`).
+* **Regional WAFv2 (`aws_wafv2_web_acl.alb`):** 4 AWS Managed Rule Groups + custom `1,500 req / 5 min` rate-based rule using `not_statement` on `/webhooks/` so Twilio/Telnyx/Stripe callbacks are never rate-limited.
 

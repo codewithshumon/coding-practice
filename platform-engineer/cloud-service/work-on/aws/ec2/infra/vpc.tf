@@ -190,7 +190,7 @@ resource "aws_vpc_endpoint" "s3" {
   }
 }
 
-# Note: aws_security_group.vpce is defined in Mini-Step T3 (security-waf.tf)
+# Note: aws_security_group.tiers["vpce"] is defined in Mini-Step T3 (security-waf.tf)
 resource "aws_vpc_endpoint" "interface" {
   for_each = local.interface_endpoints
 
@@ -198,7 +198,7 @@ resource "aws_vpc_endpoint" "interface" {
   service_name        = "com.amazonaws.${var.aws_region}.${each.key}"
   vpc_endpoint_type   = "Interface"
   subnet_ids          = [for s in aws_subnet.private_app : s.id]
-  security_group_ids  = [aws_security_group.vpce.id]
+  security_group_ids  = [aws_security_group.tiers["vpce"].id]
   private_dns_enabled = true
 
   tags = {
