@@ -224,3 +224,16 @@ resource "aws_elasticache_replication_group" "valkey" {
     Tier = "isolated-data"
   }
 }
+
+resource "aws_ssm_parameter" "redis_url" {
+  name        = "/${var.project_name}/${var.environment}/redis-url"
+  description = "ElastiCache Valkey TLS endpoint read by Backend and Dialer via fetch-secrets.sh"
+  type        = "String"
+  tier        = "Standard"
+  value       = "rediss://${aws_elasticache_replication_group.valkey.primary_endpoint_address}:6379"
+
+  tags = {
+    Name = "/${var.project_name}/${var.environment}/redis-url"
+    Tier = "isolated-data"
+  }
+}

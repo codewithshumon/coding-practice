@@ -284,6 +284,7 @@ resource "aws_autoscaling_group" "tiers" {
 
   depends_on = [
     aws_ssm_parameter.dialer_url,
+    aws_ssm_parameter.redis_url,
     aws_db_instance.postgres,
     aws_elasticache_replication_group.valkey,
     aws_secretsmanager_secret_version.db,
