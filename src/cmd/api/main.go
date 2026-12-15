@@ -10,7 +10,7 @@ import (
 )
 
 func main() {
-	logger := slog.New(slog.NewJSONHandler(os.Stdout, nill))
+	logger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
 
 	if err := run(logger); err != nil {
 		logger.Error("startup failed", "error", err)
@@ -20,18 +20,18 @@ func main() {
 
 func run(logger *slog.Logger) error {
 	cfg, err := config.Load()
-	if err != nill {
-		return  err
+	if err != nil {
+		return err
 	}
 
 	ctx := context.Background()
 
 	pool, err := db.NewPool(ctx, cfg.DatabaseURL)
-	if err != nill {
-		return  err
+	if err != nil {
+		return err
 	}
 
-	defer.pool.Close()
+	defer pool.Close()
 
 	logger.Info("Database connected", "env", cfg.Env)
 

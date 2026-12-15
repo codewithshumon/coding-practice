@@ -108,3 +108,4 @@
 - **Use a `run(logger *slog.Logger) error` helper:** Calling `os.Exit(1)` or `log.Fatal` directly inside `main()` skips all `defer` statements. Returning an `error` from `run()` guarantees `defer pool.Close()` runs cleanly before `main()` exits with status `1`.
 - **Structured logging with `log/slog`:** Initialize a handler (`slog.NewJSONHandler(os.Stdout, nil)`) once at startup and pass structured key-value fields (`"env"`, cfg.Env, `"error"`, err) instead of plain `fmt.Println`.
 - **Root context:** Create `ctx := context.Background()` at the entry point and pass it down to `db.NewPool(ctx, cfg.DatabaseURL)`.
+- **Full line-by-line guide:** See [main-go-explain.md](./main-go-explain.md) for every line, why it's written that way, and real-world production examples.
