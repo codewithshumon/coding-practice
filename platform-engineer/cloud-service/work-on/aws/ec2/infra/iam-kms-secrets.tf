@@ -193,10 +193,10 @@ resource "aws_iam_role" "ec2" {
 }
 
 resource "aws_iam_instance_profile" "ec2" {
-  for_each = aws_iam_role.ec2
+  for_each = local.ec2_tiers
 
   name = "${var.project_name}-${each.key}-ec2-profile"
-  role = each.value.name
+  role = aws_iam_role.ec2[each.key].name
 }
 
 resource "aws_iam_role_policy_attachment" "ec2_managed" {

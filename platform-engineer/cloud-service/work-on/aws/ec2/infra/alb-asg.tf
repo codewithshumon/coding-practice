@@ -292,10 +292,10 @@ resource "aws_autoscaling_group" "tiers" {
 }
 
 resource "aws_autoscaling_policy" "cpu" {
-  for_each = aws_autoscaling_group.tiers
+  for_each = local.asg_tiers
 
   name                      = "${var.project_name}-${each.key}-cpu-60"
-  autoscaling_group_name    = each.value.name
+  autoscaling_group_name    = aws_autoscaling_group.tiers[each.key].name
   policy_type               = "TargetTrackingScaling"
   estimated_instance_warmup = 180
 

@@ -31,9 +31,9 @@ resource "aws_s3_bucket" "kms" {
 }
 
 resource "aws_s3_bucket_public_access_block" "kms" {
-  for_each = aws_s3_bucket.kms
+  for_each = local.kms_buckets
 
-  bucket                  = each.value.id
+  bucket                  = aws_s3_bucket.kms[each.key].id
   block_public_acls       = true
   block_public_policy     = true
   ignore_public_acls      = true
@@ -41,9 +41,9 @@ resource "aws_s3_bucket_public_access_block" "kms" {
 }
 
 resource "aws_s3_bucket_versioning" "kms" {
-  for_each = aws_s3_bucket.kms
+  for_each = local.kms_buckets
 
-  bucket = each.value.id
+  bucket = aws_s3_bucket.kms[each.key].id
 
   versioning_configuration {
     status = "Enabled"
@@ -51,9 +51,9 @@ resource "aws_s3_bucket_versioning" "kms" {
 }
 
 resource "aws_s3_bucket_server_side_encryption_configuration" "kms" {
-  for_each = aws_s3_bucket.kms
+  for_each = local.kms_buckets
 
-  bucket = each.value.id
+  bucket = aws_s3_bucket.kms[each.key].id
 
   rule {
     apply_server_side_encryption_by_default {
@@ -144,12 +144,13 @@ resource "aws_db_instance" "postgres" {
   vpc_security_group_ids = [aws_security_group.tiers["db"].id]
   publicly_accessible    = false
 
-  iam_database_authentication_enabled   = true
-  backup_retention_period               = 7
-  enabled_cloudwatch_logs_exports       = ["postgresql", "upgrade"]
-  performance_insights_enabled          = true
-  performance_insights_kms_key_id       = aws_kms_key.main.arn
-  performance_insights_retention_period = 7
+  iam_database_authentication_enabled = true
+  # AWS Free Plan caps backup_retention_period at 0 and db.t4g.micro does not support Performance Insights.
+  # Paid Production (db.t4g.small+): set backup_retention_period = 7, performance_insights_enabled = true,
+  # performance_insights_kms_key_id = aws_kms_key.main.arn, performance_insights_retention_period = 7.
+  backup_retention_period         = 0
+  enabled_cloudwatch_logs_exports = ["postgresql", "upgrade"]
+  performance_insights_enabled    = false
 
   # Set deletion_protection = true and skip_final_snapshot = false in live prod
   deletion_protection = false

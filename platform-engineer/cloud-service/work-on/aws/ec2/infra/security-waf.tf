@@ -127,9 +127,9 @@ resource "aws_vpc_security_group_ingress_rule" "chained" {
 }
 
 resource "aws_vpc_security_group_egress_rule" "all" {
-  for_each = aws_security_group.tiers
+  for_each = local.security_groups
 
-  security_group_id = each.value.id
+  security_group_id = aws_security_group.tiers[each.key].id
   description       = "Standard outbound traffic"
   ip_protocol       = "-1"
   cidr_ipv4         = "0.0.0.0/0"
