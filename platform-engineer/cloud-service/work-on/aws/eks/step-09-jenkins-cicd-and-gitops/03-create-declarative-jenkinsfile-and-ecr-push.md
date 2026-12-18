@@ -1,6 +1,6 @@
 # EKS Step 9 — Mini-Step 9.3: Create Declarative `Jenkinsfile` (Kaniko → Trivy → ECR → Deploy)
 
-**Folder:** `eks/step-09-jenkins-cicd-and-gitops/`  
+**Phase:** 1 (AWS Console + CLI) | **Folder:** `eks/step-09-jenkins-cicd-and-gitops/`  
 **Cost:** **`$0.00`** (ephemeral build agent Pod terminates right after build finishes!)  
 **Previous:** [`02-configure-jenkins-credentials-and-plugins.md`](./02-configure-jenkins-credentials-and-plugins.md)  
 **Next:** [`04-wire-github-webhook-and-argocd-gitops.md`](./04-wire-github-webhook-and-argocd-gitops.md)

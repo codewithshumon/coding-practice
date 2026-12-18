@@ -1,6 +1,6 @@
 # EKS Step 9 — Mini-Step 9.2: Configure Jenkins Plugins, Ephemeral Agents & Least-Privilege Auth
 
-**Folder:** `eks/step-09-jenkins-cicd-and-gitops/`  
+**Phase:** 1 (AWS Console + CLI) | **Folder:** `eks/step-09-jenkins-cicd-and-gitops/`  
 **Cost:** **`$0.00`**  
 **Previous:** [`01-choose-jenkins-host-and-install.md`](./01-choose-jenkins-host-and-install.md)  
 **Next:** [`03-create-declarative-jenkinsfile-and-ecr-push.md`](./03-create-declarative-jenkinsfile-and-ecr-push.md)

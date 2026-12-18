@@ -10,6 +10,10 @@
 * **NestJS Backend API + Socket.IO** (`Deployment` + `Service` + `HPA` + `PDB` + `PreSync` Prisma Migration `Job`, port `4000`)
 * **Go Power Dialer Service** (`Deployment` + `Service` + `KEDA ScaledObject` + `PDB`, port `8080`)
 * **Platform & Managed Data Layer:** Amazon RDS PostgreSQL (Multi-AZ + RDS Proxy), Amazon ElastiCache Valkey/Redis (Multi-AZ Replication Group), Amazon S3, Amazon ECR
+* **Execution Strategy (3 Phases):**
+  1. **Phase 1 — Console + CLI (`kubectl`, `helm`):** Build every EKS + Jenkins component screen-by-screen (`Step 0` → `Step 10`).
+  2. **Phase 2 — Complete Teardown (`$0.00/hr`):** Destroy every AWS resource and run the zero-leftover sweep (`Step 11.2`).
+  3. **Phase 3 — Terraform IaC Rebuild:** Rebuild the entire EKS + Jenkins stack from scratch using modular Terraform (`Step 11.3`).
 
 ---
 

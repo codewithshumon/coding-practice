@@ -1,6 +1,6 @@
 # EKS Step 9 — Mini-Step 9.1: Choose Jenkins Host & Install Jenkins
 
-**Folder:** `eks/step-09-jenkins-cicd-and-gitops/`  
+**Phase:** 1 (AWS Console + CLI) | **Folder:** `eks/step-09-jenkins-cicd-and-gitops/`  
 **Cost:** Option A (In-EKS Helm + EBS `gp3` PVC `10Gi`): `~$0.80/mo` prorated | Option B (Local Docker): **`$0.00`** | Option C (Dedicated EC2 `t4g.small`): `~$0.017/hr`  
 **Previous:** [`../step-08-autoscaling-and-rollouts/02-configure-keda-and-canary-rollouts.md`](../step-08-autoscaling-and-rollouts/02-configure-keda-and-canary-rollouts.md)  
 **Next:** [`02-configure-jenkins-credentials-and-plugins.md`](./02-configure-jenkins-credentials-and-plugins.md)

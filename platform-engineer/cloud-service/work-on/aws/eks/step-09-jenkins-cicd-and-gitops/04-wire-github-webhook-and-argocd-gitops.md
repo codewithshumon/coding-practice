@@ -1,6 +1,6 @@
 # EKS Step 9 — Mini-Step 9.4: Wire GitHub Webhook & Optional ArgoCD GitOps Sync
 
-**Folder:** `eks/step-09-jenkins-cicd-and-gitops/`  
+**Phase:** 1 (AWS Console + CLI) | **Folder:** `eks/step-09-jenkins-cicd-and-gitops/`  
 **Cost:** **`$0.00`** extra software  
 **Previous:** [`03-create-declarative-jenkinsfile-and-ecr-push.md`](./03-create-declarative-jenkinsfile-and-ecr-push.md)  
 **Next:** [`../step-10-policy-security-and-observability/01-kyverno-policies-and-networkpolicy.md`](../step-10-policy-security-and-observability/01-kyverno-policies-and-networkpolicy.md)

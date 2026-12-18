@@ -1,13 +1,27 @@
 # EKS Step 3 — Mini-Step 3.3: Configure `EC2NodeClass` & `NodePool` (Graviton Spot + On-Demand)
 
-**Folder:** `eks/step-03-compute-nodes-and-karpenter/`  
-**Cost:** **`$0.00`** until app Pods are `Pending` (`45–65%` cheaper than static x86 node groups!)  
+**Phase:** 1 (AWS Console + CLI) | **Folder:** `eks/step-03-compute-nodes-and-karpenter/`  
+**Cost:** **`$0.00`** until app Pods are `Pending` (**`45–65%`** cheaper than static x86 node groups!)  
 **Previous:** [`02-install-karpenter-controller.md`](./02-install-karpenter-controller.md)  
-**Next:** [`../step-04-iam-pod-identity-and-irsa/01-enable-pod-identity-agent-and-roles.md`](../step-04-iam-pod-identity-and-irsa/01-enable-pod-identity-agent-and-irsa.md)
+**Next:** [`../step-04-iam-pod-identity-and-irsa/01-enable-pod-identity-agent-and-roles.md`](../step-04-iam-pod-identity-and-irsa/01-enable-pod-identity-agent-and-roles.md)
 
 ---
 
-## 1. Key Manifest Fields (`karpenter-nodepool.yaml`)
+## 1. Quick Reference Table — Key Fields
+
+| Resource | Field | Value | Why |
+|---|---|---|---|
+| `EC2NodeClass` | `amiSelectorTerms` | `alias: al2023@latest` | Always uses latest patched Amazon Linux 2023 ARM64 AMI |
+| `EC2NodeClass` | `subnetSelectorTerms` | `karpenter.sh/discovery: voiceseek-eks-prod` | Launches only inside Private App subnets (`2a/2b/2c`) |
+| `EC2NodeClass` | `blockDeviceMappings` | `30Gi`, `gp3`, `encrypted: true` | Encrypted root disk on every ephemeral node |
+| `NodePool` | `kubernetes.io/arch` | `["arm64"]` | AWS Graviton (better price/performance!) |
+| `NodePool` | `karpenter.sh/capacity-type` | `["spot", "on-demand"]` | Prefers cheap Spot, falls back to On-Demand automatically |
+| `NodePool` | `consolidationPolicy` | `WhenEmptyOrUnderutilized` (`consolidateAfter: 30s`) | Terminates/bin-packs idle nodes automatically to cut waste! |
+| `NodePool` | `limits` | `cpu: "16"`, `memory: 32Gi` | Hard cost ceiling against runaway scaling bugs! |
+
+---
+
+## 2. Apply Manifest (`karpenter-nodepool.yaml`)
 
 ```yaml
 apiVersion: karpenter.k8s.aws/v1
@@ -60,13 +74,11 @@ spec:
     memory: 32Gi
 ```
 
-*(Note: Setting `limits` prevents runaway bills if a buggy HPA or Jenkins agent scales infinitely!)*
-
 ---
 
-## 2. Verification & Next Step
+## 3. Verification & Immediate Next Step
 ```bash
 kubectl apply -f karpenter-nodepool.yaml
 kubectl get ec2nodeclass,nodepool
 ```
-Then move to **[`../step-04-iam-pod-identity-and-irsa/01-enable-pod-identity-agent-and-roles.md`](../step-04-iam-pod-identity-and-irsa/01-enable-pod-identity-agent-and-irsa.md)**.
+Then move to **[`../step-04-iam-pod-identity-and-irsa/01-enable-pod-identity-agent-and-roles.md`](../step-04-iam-pod-identity-and-irsa/01-enable-pod-identity-agent-and-roles.md)**.

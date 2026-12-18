@@ -1,30 +1,44 @@
-# EKS Step 1 — Mini-Step 1.3: VPC Endpoints (`S3`, `ECR`, `STS`, `SSM`, `Logs`) & Flow Logs
+# EKS Step 1 — Mini-Step 1.3: VPC Endpoints (`S3` Free Gateway + Optional PrivateLink)
 
-**Folder:** `eks/step-01-eks-vpc-and-subnets/`  
-**Cost:** S3 Gateway = **`$0.00`** | Interface Endpoints = **`~$0.01/hr` each** *(optional lab cost optimization: start with **S3 Gateway `$0.00` + rely on NAT GW** for lab testing, OR create full PrivateLink endpoints for enterprise production!)*  
+**Phase:** 1 (AWS Console + CLI) | **Folder:** `eks/step-01-eks-vpc-and-subnets/`  
+**Cost:** S3 Gateway = **`$0.00`** | Interface Endpoints = `~$0.01/hr` each *(Lab tip: create **only S3 Gateway `$0.00`** right now to save `~$0.08/hr`, or add Interface Endpoints in Phase 3 Terraform / enterprise prod!)*  
+**Where to Go in AWS Console:** **`VPC`** → **`Endpoints`** → **`Create endpoint`**  
 **Previous:** [`02-subnet-tags-and-nat-gateway.md`](./02-subnet-tags-and-nat-gateway.md)  
 **Next:** [`../step-02-eks-control-plane-and-addons/01-kms-key-and-cluster-iam-role.md`](../step-02-eks-control-plane-and-addons/01-kms-key-and-cluster-iam-role.md)
 
 ---
 
-## 1. Quick Reference Table
+## 1. Quick Reference Table — S3 Gateway Endpoint (`$0.00` — Always Create!)
 
-| Endpoint Service | Type | Why EKS Needs It | Cost |
-|---|---|---|---|
-| **`com.amazonaws.us-east-2.s3`** | **Gateway** (attach to `private-app-rt`) | **FREE!** ECR container image **layers** live in S3 — saves huge NAT GW GB charges! | **`$0.00`** |
-| `ecr.api` & `ecr.dkr` | Interface (`private-app` subnets, Private DNS `ON`) | Pull container images from ECR without hitting the internet | `~$0.02/hr` total |
-| `sts`, `secretsmanager`, `ssm`, `ssmmessages`, `ec2messages`, `logs` | Interface | Pod Identity/IRSA token calls, ESO secrets, SSM node debugging, CW logs | `~$0.01/hr` each |
-
-*(**Lab Tip:** ALWAYS create the **`$0.00` S3 Gateway Endpoint**. Skip the paid Interface Endpoints during short learning labs unless you specifically want zero-NAT air-gapped testing — your NAT GW handles those calls cheaply at tiny lab volume!)*
-
----
-
-## 2. Security Group for Interface Endpoints (If Created)
-* Name: `voiceseek-eks-vpce-sg`
-* Inbound: **`TCP 443`** from **`10.10.0.0/16`** (`voiceseek-eks-vpc`).
-* VPC Flow Logs (optional in lab, mandatory in prod): Parquet hourly logs → SSE-S3 bucket with 30-day lifecycle expiry.
+| # | Exact Console Field Name | Exact Value to Put | Cost Impact | Mutability |
+|---|---|---|---|---|
+| 1 | **Name tag** | **`voiceseek-eks-s3-endpoint`** | `$0.00` | Mutable |
+| 2 | **Service category** | **`AWS services`** | `$0.00` | Immutable |
+| 3 | **Service Name** | **`com.amazonaws.us-east-2.s3`** (Type: **`Gateway`**) | **`$0.00`** | Immutable |
+| 4 | **VPC** | **`voiceseek-eks-vpc`** | `$0.00` | Immutable |
+| 5 | **Route tables** | Check **`voiceseek-eks-private-app-rt`** | `$0.00` | Mutable |
+| 6 | **Policy** | **`Full access`** | `$0.00` | Mutable |
 
 ---
 
-## 3. Verification & Next Step
-Confirm `voiceseek-eks-s3-vpce` is **Available** on `voiceseek-eks-private-app-rt`, then move to **[`../step-02-eks-control-plane-and-addons/01-kms-key-and-cluster-iam-role.md`](../step-02-eks-control-plane-and-addons/01-kms-key-and-cluster-iam-role.md)**.
+## 2. Optional Enterprise Interface Endpoints (`~$0.01/hr` each — Add in Prod / Phase 3)
+* First create SG **`voiceseek-eks-vpce-sg`** (Inbound: `TCP 443` from `10.10.0.0/16`).
+* Create Interface Endpoints across **3 Private App Subnets** with **Enable DNS name = Checked**:
+  * `ecr.api` & `ecr.dkr` (private container image pulls)
+  * `sts` (EKS Pod Identity / IRSA token calls)
+  * `secretsmanager` (External Secrets Operator sync)
+  * `ssm`, `ssmmessages`, `ec2messages` (zero-SSH node debugging)
+  * `logs` (Fluent Bit / CloudWatch Container Insights)
+
+---
+
+## 3. Field-by-Field Deep Explanation
+
+### Why `S3 Gateway Endpoint` Matters Massively for EKS
+* **Amazon ECR stores all container image layers inside Amazon S3!** Without this `$0.00` Gateway endpoint, every single `docker pull` / Pod scale-out pays `$0.045/GB` through your NAT Gateway.
+* **Everything You Need to Know:** Always attach it to `voiceseek-eks-private-app-rt` so AWS injects a free prefix-list route (`pl-... → vpce-...`) automatically.
+
+---
+
+## 4. Verification & Immediate Next Step
+Confirm `voiceseek-eks-s3-endpoint` is **`Available`** and appears in `voiceseek-eks-private-app-rt` Routes, then move to **[`../step-02-eks-control-plane-and-addons/01-kms-key-and-cluster-iam-role.md`](../step-02-eks-control-plane-and-addons/01-kms-key-and-cluster-iam-role.md)**.

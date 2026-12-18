@@ -1,37 +1,49 @@
-# EKS Step 2 — Mini-Step 2.1: Create KMS Key (`etcd` Secrets) & EKS Cluster IAM Role
+# EKS Step 2 — Mini-Step 2.1: Create KMS Key (`etcd` Encryption) & Cluster IAM Role
 
-**Folder:** `eks/step-02-eks-control-plane-and-addons/`  
+**Phase:** 1 (AWS Console + CLI) | **Folder:** `eks/step-02-eks-control-plane-and-addons/`  
 **Cost:** KMS Key = **`$1/mo`** (`~$0.0014/hr`, prorated) | IAM Role = **`$0.00`**  
-**Where to Go:** `Alt+S` → **`KMS`** (`Create key`) and **`IAM`** → **`Roles`** (`Create role`)  
+**Where to Go:** `Alt+S` → **`KMS`** (`Customer managed keys → Create key`) AND **`IAM`** → **`Roles`** (`Create role`)  
 **Previous:** [`../step-01-eks-vpc-and-subnets/03-vpc-endpoints-and-flow-logs.md`](../step-01-eks-vpc-and-subnets/03-vpc-endpoints-and-flow-logs.md)  
 **Next:** [`02-create-eks-cluster-control-plane.md`](./02-create-eks-cluster-control-plane.md)
 
 ---
 
-## 1. KMS Key for Kubernetes Envelope Encryption
+## 1. Quick Reference Table — KMS Key (`voiceseek-eks-kms`)
 
-| # | Field Name | Value to Put | Why |
-|---|---|---|---|
-| 1 | **Key type / usage** | `Symmetric` / `Encrypt and decrypt` | Encrypts Kubernetes `Secret` objects inside `etcd` |
-| 2 | **Alias** | **`alias/voiceseek-eks-kms`** | Reused for EKS `etcd`, RDS, ElastiCache, EBS & Jenkins/Cosign |
-| 3 | **Automatic key rotation** | **Enabled** (`365` days) | Enterprise compliance standard |
+| # | Exact Console Field Name | Exact Value to Put | Cost | Mutability |
+|---|---|---|---|---|
+| 1 | **Key type** | **`Symmetric`** | `$1/mo` | Immutable |
+| 2 | **Key usage** | **`Encrypt and decrypt`** | `$0.00` | Immutable |
+| 3 | **Alias** | **`voiceseek-eks-kms`** (`alias/voiceseek-eks-kms`) | `$0.00` | Mutable (re-pointable) |
+| 4 | **Key administrators / users** | Your IAM role (`AccountFullAccessRole`) | `$0.00` | Mutable |
+| 5 | **Key rotation** | **Enable automatic rotation** (`365` days) | Free (first 2 rotations) | Mutable |
 
----
-
-## 2. EKS Cluster IAM Role
-
-| # | Field Name | Value to Put |
-|---|---|---|
-| 1 | **Trusted entity / Use case** | `AWS service` → **`EKS`** → **`EKS - Cluster`** |
-| 2 | **Managed Policy** | **`AmazonEKSClusterPolicy`** *(plus `AmazonEKSVPCResourceController` for SG-for-Pods if needed)* |
-| 3 | **Role name** | **`voiceseek-eks-cluster-role`** |
+*(Note: Use a **new** alias `alias/voiceseek-eks-kms` so it never collides with EC2's pending-deletion KMS key!)*
 
 ---
 
-## 3. Gotchas & Interview Takeaways
-* **Why Encrypt Kubernetes `etcd` with KMS?** By default Kubernetes stores `Secret` values merely **base64-encoded** (not encrypted!) in `etcd`. Enabling **Envelope Encryption with your own KMS CMK** protects secrets at rest even if underlying control-plane storage were compromised.
+## 2. Quick Reference Table — EKS Cluster IAM Role (`voiceseek-eks-cluster-role`)
+
+| # | Exact Console Field Name | Exact Value to Put | Cost | Mutability |
+|---|---|---|---|---|
+| 1 | **Trusted entity type** | **`AWS service`** | `$0.00` | Mutable |
+| 2 | **Service / Use case** | **`EKS`** → **`EKS - Cluster`** | `$0.00` | Mutable |
+| 3 | **Permissions policy** | **`AmazonEKSClusterPolicy`** *(pre-selected)* | `$0.00` | Mutable |
+| 4 | **Role name** | **`voiceseek-eks-cluster-role`** | `$0.00` | Immutable |
 
 ---
 
-## 4. Verification & Next Step
-Confirm `alias/voiceseek-eks-kms` is `Enabled` and `voiceseek-eks-cluster-role` exists, then move to **[`02-create-eks-cluster-control-plane.md`](./02-create-eks-cluster-control-plane.md)**.
+## 3. Field-by-Field Deep Explanation
+
+### Why Encrypt Kubernetes `etcd` with a Customer-Managed KMS Key?
+* **Why:** By default, Kubernetes stores `Secret` objects inside `etcd` merely **base64-encoded** (reversible in 1 command, NOT encrypted!). Enabling KMS Envelope Encryption encrypts the data encryption key inside AWS KMS.
+* **Everything You Need to Know:** Must be enabled **during cluster creation** (or via separate API step later; you cannot un-encrypt `etcd` once turned on).
+
+### Role: `voiceseek-eks-cluster-role`
+* **Why:** Lets the **AWS EKS Control Plane** create ENIs inside your VPC subnets, manage security groups, and publish CloudWatch control-plane logs on your behalf.
+* **Everything You Need to Know:** Separate from the **Worker Node IAM Role** (Step 3) and **Pod Identity Roles** (Step 4) — never merge them!
+
+---
+
+## 4. Verification & Immediate Next Step
+Confirm `alias/voiceseek-eks-kms` is **`Enabled`** and `voiceseek-eks-cluster-role` appears under IAM Roles, then go to **[`02-create-eks-cluster-control-plane.md`](./02-create-eks-cluster-control-plane.md)**.

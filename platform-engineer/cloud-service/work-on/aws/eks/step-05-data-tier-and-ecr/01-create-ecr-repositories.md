@@ -1,41 +1,35 @@
 # EKS Step 5 — Mini-Step 5.1: Create `3` Immutable Amazon ECR Repositories
 
-**Folder:** `eks/step-05-data-tier-and-ecr/`  
-**Cost:** **`$0.00`** up to `500 MB/mo` free tier (`$0.10/GB-mo` beyond; lifecycle policy keeps costs tiny!)  
+**Phase:** 1 (AWS Console + CLI) | **Folder:** `eks/step-05-data-tier-and-ecr/`  
+**Cost:** **`$0.00`** up to `500 MB/mo` Free Tier (`$0.10/GB-mo` beyond; lifecycle policy caps storage!)  
+**Where to Go (Console):** `Alt+S` → **`ECR`** → **`Repositories` → `Create repository`** (repeat for `frontend`, `backend`, `dialer`)  
 **Previous:** [`../step-04-iam-pod-identity-and-irsa/02-bind-microservice-service-accounts.md`](../step-04-iam-pod-identity-and-irsa/02-bind-microservice-service-accounts.md)  
 **Next:** [`02-create-rds-and-valkey-in-data-subnets.md`](./02-create-rds-and-valkey-in-data-subnets.md)
 
 ---
 
-## 1. Create All 3 Repositories (Immutable Tags + Scan on Push + Lifecycle)
+## 1. Quick Reference Table (Every Field in `Create repository`)
 
-```bash
-for REPO in voiceseek/frontend voiceseek/backend voiceseek/dialer; do
-  aws ecr create-repository \
-    --repository-name "$REPO" \
-    --region us-east-2 \
-    --image-tag-mutability IMMUTABLE \
-    --image-scanning-configuration scanOnPush=true \
-    --encryption-configuration encryptionType=KMS,kmsKey=alias/voiceseek-eks-kms
+| # | Exact Console Field Name | Exact Value to Put | Cost | Mutability |
+|---|---|---|---|---|
+| 1 | **Visibility settings** | **`Private`** | `$0.00` | Immutable |
+| 2 | **Repository name** | `voiceseek/frontend` · `voiceseek/backend` · `voiceseek/dialer` | `$0.00` | Immutable |
+| 3 | **Tag immutability** | **`Enabled` (`IMMUTABLE`)** | `$0.00` | Mutable |
+| 4 | **Scan on push** | **`Enabled`** (Basic free scanning!) | **`$0.00`** | Mutable |
+| 5 | **KMS encryption** | **`Enabled`** → **`alias/voiceseek-eks-kms`** | Included | Immutable |
 
-  aws ecr put-lifecycle-policy \
-    --repository-name "$REPO" \
-    --region us-east-2 \
-    --lifecycle-policy-text '{
-      "rules": [{
-        "rulePriority": 1,
-        "description": "Keep last 20 images",
-        "selection": {"tagStatus": "any", "countType": "imageCountMoreThan", "countNumber": 20},
-        "action": {"type": "expire"}
-      }]
-    }'
-done
-```
-
-## 2. Why `IMMUTABLE` Tags Matter with Jenkins
-* Jenkins tags every build with its exact Git commit SHA (`abc1234`), **never `:latest`**. `IMMUTABLE` guarantees no pipeline or attacker can silently overwrite an image tag that is already deployed in production!
+*(After creation, add a **Lifecycle Policy** on each repo: expire images when count > **`20`**!)*
 
 ---
 
-## 3. Verification & Next Step
-Run `aws ecr describe-repositories --region us-east-2 --query 'repositories[*].[repositoryName,repositoryUri]' --output table`, then go to **[`02-create-rds-and-valkey-in-data-subnets.md`](./02-create-rds-and-valkey-in-data-subnets.md)**.
+## 2. Why `IMMUTABLE` Tags Matter with **Jenkins**
+* Jenkins tags every container image with its exact short Git SHA (`abc1234`), **never `:latest`**.
+* `IMMUTABLE` prevents anyone (or a misconfigured Jenkins retry!) from overwriting a tag already running in production — guaranteeing instant, deterministic rollbacks!
+
+---
+
+## 3. Verification & Immediate Next Step
+```bash
+aws ecr describe-repositories --region us-east-2 --query 'repositories[*].[repositoryName,repositoryUri,imageTagMutability]' --output table
+```
+Proceed to **[`02-create-rds-and-valkey-in-data-subnets.md`](./02-create-rds-and-valkey-in-data-subnets.md)**.
