@@ -25,7 +25,7 @@
 | **Step 6** | External Secrets Operator (ESO) & Config Management | 3 sub-parts (6.1 – 6.3) | Secrets Manager Sync, Rotation & Reloader Checksums |
 | **Step 7** | Production Workloads, Helm, Kustomize & DB Migrations | 4 sub-parts (7.1 – 7.4) | SecurityContext, Probes, PreStop Draining & PDBs |
 | **Step 8** | Autoscaling & Progressive Delivery (HPA, VPA, KEDA, Rollouts) | 4 sub-parts (8.1 – 8.4) | Event-Driven Scaling & Automated Canary Rollbacks |
-| **Step 9** | CI/CD & GitOps (GitHub OIDC, Trivy/Cosign & ArgoCD) | 4 sub-parts (9.1 – 9.4) | Supply-Chain Security & Pull-Based GitOps Sync |
+| **Step 9** | CI/CD & GitOps (Jenkins, ECR, Trivy/Cosign & ArgoCD) | 4 sub-parts (9.1 – 9.4) | Declarative `Jenkinsfile`, Supply-Chain Security & GitOps |
 | **Step 10** | Policy-as-Code, Zero-Trust NetworkPolicies & Observability | 4 sub-parts (10.1 – 10.4) | Kyverno, NetworkPolicy, Prometheus/Grafana/Loki/OTel & Falco |
 | **Step 11** | Cluster Upgrades, Velero DR, Terraform & FinOps | 4 sub-parts (11.1 – 11.4) | Zero-Downtime K8s Upgrades, Backups & OpenCost |
 
@@ -45,8 +45,9 @@ Route 53 (Managed by ExternalDNS) ──► AWS WAFv2 ──► ALB (Provisioned
    │  [System Node Group (On-Demand, Tainted)]        [Karpenter NodePool (Spot + On-Demand, Graviton)]   │
    │   • CoreDNS, Karpenter, AWS LBC, ExternalDNS      • voiceseek-frontend Pods (:3000)                  │
    │   • External Secrets Operator (ESO)               • voiceseek-backend Pods  (:4000)                  │
-   │   • ArgoCD, Argo Rollouts, Kyverno                • voiceseek-dialer Pods   (:8080, KEDA scaled)     │
-   │   • Prometheus, Grafana, Loki, Fluent Bit, OTel   • PreSync Prisma Migration Job                     │
+   │   • Jenkins (Controller + Ephemeral Agents)         • voiceseek-dialer Pods   (:8080, KEDA scaled)     │
+   │   • ArgoCD, Argo Rollouts, Kyverno                  • PreSync Prisma Migration Job                     │
+   │   • Prometheus, Grafana, Loki, Fluent Bit, OTel     • (Builds via Jenkins → ECR → ArgoCD/Helm)         │
    └───────────────────────────────────────────────────┬──────────────────────────────────────────────────┘
                                                        │ (EKS Pod Identity / IRSA + NetworkPolicies)
                      ┌─────────────────────────────────┼─────────────────────────────────┐
@@ -497,23 +498,28 @@ Route 53 (Managed by ExternalDNS) ──► AWS WAFv2 ──► ALB (Provisioned
 
 ---
 
-## Step 9: CI/CD & GitOps (GitHub Actions OIDC, Trivy/Cosign & ArgoCD)
-**Goal:** Decouple CI (building/scanning/signing images) from CD (ArgoCD syncing desired state from Git), achieving full auditability and zero `kubectl`/`AWS` credentials in CI deploy steps.
+## Step 9: CI/CD & GitOps (Jenkins Pipeline, ECR, Trivy/Cosign & ArgoCD)
+**Goal:** Use **Jenkins** for CI (building, scanning, signing & pushing container images to Amazon ECR) and decouple CD via **Helm / ArgoCD** GitOps sync — achieving full auditability, ephemeral build agents, and zero long-lived static AWS keys.
 
-* **Sub-part 9.1 — Hardened CI Pipeline (`acoscale/voiceseek/.github/workflows/ci.yml`):**
-  1. **Code Quality & SAST:** ESLint, TypeScript check, `go test -race ./...`, Semgrep/CodeQL.
-  2. **Multi-Arch Build (`docker/build-push-action`):** Build `linux/amd64,linux/arm64` images (so Karpenter can schedule Pods on cheap Graviton Spot nodes!).
+* **Sub-part 9.1 — Jenkins Hosting & Zero-Static-Key Auth:**
+  * **Option A (Real Production Pattern — Inside EKS):** Install Jenkins Controller via Helm (`jenkins/jenkins`) in the `jenkins` namespace with an EBS `gp3` PVC, **Jenkins Kubernetes Plugin** (spins up ephemeral ARM64 build agent Pods only during builds and destroys them immediately afterward!), and **EKS Pod Identity / IRSA** for passwordless `ecr:*` pushes (zero static `AKIA` keys!).
+  * **Option B (Dedicated EC2 / Local Docker for Low-Cost Lab):** Run Jenkins in Docker locally (`docker compose`) or on a small EC2 host with IAM Instance Profile + GitHub Webhook (or `ngrok`/Cloudflare Tunnel for local webhooks).
+* **Sub-part 9.2 — Hardened Declarative `Jenkinsfile` (`acoscale/voiceseek/Jenkinsfile`):**
+  1. **Checkout & Code Quality:** GitHub Webhook triggers Multibranch Pipeline (`main` / PRs); run ESLint, TypeScript check, `go test -race ./...`.
+  2. **Container Build (`BuildKit` / `Kaniko` — Daemonless inside K8s!):** Build `linux/arm64` (or multi-arch `amd64,arm64`) images from `frontend/Dockerfile`, `backend/Dockerfile`, and `dialer-service/Dockerfile` without mounting risky host `/var/run/docker.sock`!
   3. **Container Vulnerability Scan (`Trivy`):** Fail build on unfixed `CRITICAL` CVEs before pushing to ECR.
-  4. **Push to ECR (Immutable Tags):** Enable **Image Tag Mutability = IMMUTABLE** and **ECR Scan on Push** + Lifecycle Policy (keep last 30 tagged images). Tag every image with `${{ github.sha }}` (never `:latest`!).
-  5. **Image Signing (`Sigstore Cosign`):** Sign the ECR digest keyless via GitHub OIDC.
-  6. **GitOps Bump:** CI commits the new image tag to `acoscale/voiceseek-gitops/environments/prod/values-*.yaml` (or opens a PR for prod!).
-* **Sub-part 9.2 — ArgoCD GitOps Engine (Pull-Based CD):**
+  4. **Push to Amazon ECR (Immutable Tags):** Enable **Image Tag Mutability = IMMUTABLE**, **ECR Scan on Push**, and Lifecycle Policy (keep last 30 tagged images). Tag every image with short Git SHA (`${env.GIT_COMMIT.take(7)}`, never `:latest`!).
+  5. **Image Signing (`Sigstore Cosign`):** Sign the ECR digest (via KMS key alias in AWS KMS — zero plaintext signing key!).
+  6. **Deploy Stage (Choose Direct Helm OR GitOps):**
+     * **Direct CD (Fast Lab):** `helm upgrade --install voiceseek ... --set image.tag=${SHORT_SHA}` + `kubectl rollout status`.
+     * **GitOps CD (Enterprise Prod):** Jenkins updates the image tag in `acoscale/voiceseek-gitops/environments/prod/values-*.yaml` and pushes (or opens a PR) for **ArgoCD** to sync!
+* **Sub-part 9.3 — ArgoCD GitOps Engine (Pull-Based CD):**
   * Installed in `argocd` namespace with SSO (GitHub/Okta OIDC) and RBAC.
   * **App-of-Apps / `ApplicationSet`:** Watches `acoscale/voiceseek-gitops` and reconciles Helm/Kustomize manifests into `voiceseek-prod`.
-  * **Self-Heal & Prune:** Any manual `kubectl edit` drift in production is automatically reverted by ArgoCD within 3 minutes (or blocked by RBAC!).
+  * **Self-Heal & Prune:** Any manual `kubectl edit` drift in production is automatically reverted by ArgoCD within 3 minutes.
   * **SyncWaves:** Ensure `Namespace` / `ExternalSecret` (`wave -2`) → `Service` (`wave -1`) → `PreSync Migration Job` → `Deployment` (`wave 0`) → `Ingress` (`wave 1`).
-* **Sub-part 9.3 — Alternative GitOps Tool:**
-  * **FluxCD v2** (popular lightweight alternative to ArgoCD with native Image Automation Controller).
+* **Sub-part 9.4 — Alternative Lightweight GitOps Tool:**
+  * **FluxCD v2** (lightweight alternative to ArgoCD with native Image Automation Controller).
 
 ---
 
@@ -563,7 +569,7 @@ Route 53 (Managed by ExternalDNS) ──► AWS WAFv2 ──► ALB (Provisioned
   ├── 01-network/          # terraform-aws-modules/vpc/aws (3 AZs, /19 private subnets, Endpoints, Tags)
   ├── 02-data/             # RDS Multi-AZ, RDS Proxy, ElastiCache, S3, KMS, Secrets Manager
   ├── 03-eks-cluster/      # terraform-aws-modules/eks/aws (Control plane, Access Entries, System NG, Add-ons)
-  ├── 04-eks-addons/       # Karpenter, AWS LBC, ExternalDNS, ESO, ArgoCD, Prometheus (Helm provider)
+  ├── 04-eks-addons/       # Karpenter, AWS LBC, ExternalDNS, ESO, Jenkins, ArgoCD, Prometheus (Helm)
   └── 05-gitops-bootstrap/ # Root ArgoCD App-of-Apps pointing to acoscale/voiceseek-gitops
   ```
 * **Sub-part 11.4 — Kubernetes FinOps & Cost Optimization:**
