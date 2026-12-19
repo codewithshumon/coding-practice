@@ -115,4 +115,4 @@ done
 2. Paste the tool-check output above (`aws`, `terraform`, `kubectl`, `helm`, `eksctl`, `docker`).
 3. Confirm your two EKS preferences so we generate **Step 1 (`EKS VPC & Subnets`)** tailored cleanly:
    - **Build method:** AWS Console + CLI (learn every screen) OR Terraform IaC from the start?
-   - **Jenkins host (for Step 9):** Inside EKS (Helm + Kaniko) OR Local Docker on your laptop (cheapest) OR dedicated EC2?
+   - **Jenkins host (for Step 9):** Inside EKS (Helm + Rootless BuildKit) OR Local Docker on your laptop (cheapest) OR dedicated EC2?

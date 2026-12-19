@@ -26,7 +26,7 @@
 | 2 | **Node IAM role** | **`voiceseek-eks-node-role`** | `$0.00` | Immutable |
 | 3 | **AMI type** | **`Amazon Linux 2023 (AL2023_ARM_64_STANDARD)`** | Lower Graviton cost | Update via AMI version |
 | 4 | **Capacity type** | **`On-Demand`** | `~$0.0336/hr`/node | Immutable |
-| 5 | **Instance types** | **`t4g.medium`** (`2` vCPU, `4` GiB RAM) | `~$0.0336/hr`/node | Immutable |
+| 5 | **Instance types** | **`t4g.medium`** (`2` vCPU, `4` GiB RAM) — *Free Plan lab used **`c7i-flex.large`** (`AL2023_x86_64_STANDARD`, `system-ng-x86`)* | `~$0.0336/hr`/node | Immutable |
 | 6 | **Disk size** | **`30 GiB`** (`gp3` encrypted if using Launch Template) | `~$0.08/GB-mo` | Mutable via LT |
 | 7 | **Scaling configuration** | Lab: `Desired = 2`, `Min = 1`, `Max = 3` *(Prod: `2 / 2 / 4`)* | — | Mutable anytime |
 | 8 | **Subnets** | **`3` Private App Subnets (`2a`, `2b`, `2c`)** | `$0.00` | Immutable |

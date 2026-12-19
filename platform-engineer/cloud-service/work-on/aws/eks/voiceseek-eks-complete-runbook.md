@@ -510,7 +510,7 @@ Route 53 (Managed by ExternalDNS) ──► AWS WAFv2 ──► ALB (Provisioned
   * **Option B (Dedicated EC2 / Local Docker for Low-Cost Lab):** Run Jenkins in Docker locally (`docker compose`) or on a small EC2 host with IAM Instance Profile + GitHub Webhook (or `ngrok`/Cloudflare Tunnel for local webhooks).
 * **Sub-part 9.2 — Hardened Declarative `Jenkinsfile` (`acoscale/voiceseek/Jenkinsfile`):**
   1. **Checkout & Code Quality:** GitHub Webhook triggers Multibranch Pipeline (`main` / PRs); run ESLint, TypeScript check, `go test -race ./...`.
-  2. **Container Build (`BuildKit` / `Kaniko` — Daemonless inside K8s!):** Build `linux/arm64` (or multi-arch `amd64,arm64`) images from `frontend/Dockerfile`, `backend/Dockerfile`, and `dialer-service/Dockerfile` without mounting risky host `/var/run/docker.sock`!
+  2. **Container Build (`Rootless BuildKit` — Daemonless inside K8s!):** Build `linux/amd64` (or multi-arch `amd64,arm64`) images from `frontend/Dockerfile`, `backend/Dockerfile`, and `dialer-service/Dockerfile` via `moby/buildkit:rootless` without mounting risky host `/var/run/docker.sock`! *(Replaces legacy Kaniko, archived by Google on June 3, 2025.)*
   3. **Container Vulnerability Scan (`Trivy`):** Fail build on unfixed `CRITICAL` CVEs before pushing to ECR.
   4. **Push to Amazon ECR (Immutable Tags):** Enable **Image Tag Mutability = IMMUTABLE**, **ECR Scan on Push**, and Lifecycle Policy (keep last 30 tagged images). Tag every image with short Git SHA (`${env.GIT_COMMIT.take(7)}`, never `:latest`!).
   5. **Image Signing (`Sigstore Cosign`):** Sign the ECR digest (via KMS key alias in AWS KMS — zero plaintext signing key!).

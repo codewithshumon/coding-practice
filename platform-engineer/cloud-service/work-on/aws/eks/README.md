@@ -1,7 +1,7 @@
 # VoiceSeek on Amazon EKS + Jenkins — Master Step-by-Step Guide Index
 
 **Region:** `us-east-2` (Ohio) | **Account:** `043699392309` | **Domain:** `https://voiceseek.shumon.site`  
-**CI/CD Engine:** **Jenkins** (Declarative `Jenkinsfile` → Kaniko → Amazon ECR → Trivy + Cosign → Helm / ArgoCD GitOps)  
+**CI/CD Engine:** **Jenkins** (Declarative `Jenkinsfile` → Rootless BuildKit → Amazon ECR → Trivy + Cosign → Helm / ArgoCD GitOps)  
 **Architecture Blueprint:** [`voiceseek-eks-complete-runbook.md`](./voiceseek-eks-complete-runbook.md)  
 **Reusable `$0.00` Prerequisites Already Live:**
 - Wildcard ACM Certificate (`shumon.site` / `*.shumon.site`): `arn:aws:acm:us-east-2:043699392309:certificate/e6fc8712-45f4-45dc-8948-db01464c5246`
