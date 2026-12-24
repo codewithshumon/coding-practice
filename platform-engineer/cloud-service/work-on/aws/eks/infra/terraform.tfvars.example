@@ -1,0 +1,42 @@
+# Copy this file to `terraform.tfvars` (gitignored) and adjust values as needed.
+# NEVER commit `terraform.tfvars` or real passwords/tokens!
+
+aws_region         = "us-east-2"
+project_name       = "voiceseek"
+environment        = "prod"
+cluster_name       = "voiceseek-eks-prod"
+kubernetes_version = "1.37"
+
+# Existing reusable $0.00 ACM wildcard certificate (*.shumon.site)
+domain_name         = "voiceseek.shumon.site"
+jenkins_domain_name = "jenkins.shumon.site"
+acm_certificate_arn = "arn:aws:acm:us-east-2:043699392309:certificate/e6fc8712-45f4-45dc-8948-db01464c5246"
+
+# Compute (Free-Plan safe x86_64 defaults learned in Phase 1)
+system_node_instance_types = ["c7i-flex.large"]
+system_node_desired        = 2
+system_node_min            = 1
+system_node_max            = 3
+karpenter_version          = "1.15.5"
+karpenter_instance_types   = ["c7i-flex.large", "m7i-flex.large"]
+
+# Data tier (Free-Plan safe defaults)
+rds_engine_version          = "16.16"
+rds_instance_class          = "db.t4g.micro"
+rds_backup_retention_period = 0
+valkey_engine_version       = "8.2"
+valkey_node_type            = "cache.t4g.micro"
+
+# Leave empty to auto-generate a strong random password stored only in Secrets Manager/state
+db_password = ""
+
+# Core CI/CD
+enable_jenkins         = true
+enable_jenkins_ingress = false
+
+# Optional Phase 3 stacks (toggle true when ready to test each — Karpenter scales nodes automatically!)
+enable_keda          = false
+enable_argo_rollouts = false
+enable_argocd        = false
+enable_kyverno       = false
+enable_observability = false
