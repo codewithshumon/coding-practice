@@ -17,7 +17,7 @@ Practicing on a local lab removes fear of surprise cloud bills, gives instant fe
 1. **Container Layer:** Install Docker Engine + Compose v2 (`docker compose version`), verify non-root `docker` group access.
 2. **Local Kubernetes:** Run `kind create cluster` or `k3d cluster create` to spin up multi-node K8s clusters in seconds; tear down with `delete` to free RAM.
 3. **Core CLI Toolkit:** `kubectl`, `k9s`, `kubectx`/`kubens`, `helm`, `terraform`/`opentofu`, `ansible`, `jq`, `yq`, `trivy`, `git`.
-4. **Full Setup Guide:** See the detailed walkthrough in [linux_devops_home_lab_setup_guide.md](../linux_devops_home_lab_setup_guide.md).
+4. **Full Setup Guide:** See the detailed walkthrough in [linux_devops_home_lab_setup_guide.md](../../linux_devops_home_lab_setup_guide.md).
 
 ---
 
