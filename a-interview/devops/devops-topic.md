@@ -23,6 +23,7 @@
 18. Mounting Disks
 19. Kernel Basics
 20. Troubleshooting
+21. Local DevOps Lab Setup
 
 ## 2. Networking
 
@@ -46,6 +47,7 @@
 18. netstat and ss
 19. Latency and Bandwidth
 20. Network Debugging
+21. NGINX
 
 ## 3. Scripting
 
@@ -115,6 +117,13 @@
 18. kubectl
 19. RBAC
 20. Troubleshooting Pods
+21. cert-manager
+22. ExternalDNS
+23. External Secrets Operator (ESO)
+24. KEDA (Event-Driven Autoscaling)
+25. Karpenter and Cluster Autoscaler
+26. Velero (Backup and Restore)
+27. Service Mesh (Istio and Cilium)
 
 ## 6. CI/CD
 
@@ -184,6 +193,9 @@
 18. CloudFormation
 19. Pulumi
 20. Policy as Code
+21. Crossplane
+22. HashiCorp Packer
+23. HashiCorp Vault
 
 ## 9. Monitoring
 
